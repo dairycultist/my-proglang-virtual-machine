@@ -24,12 +24,12 @@ The primitives are:
 - `bool`; default value `false`
 - `char`; default value `\0`
 
-Arrays of a type behave as their own type (e.g. `int[]` can't be passed as a parameter of type `int`). Arrays are homogeneous. Arrays must be declared with an explicit size; however, this size can be determined at run-time (see below). The size of an array can be accessed and modified after declaration by 'banging' it (see below).
+Arrays of a type behave as their own type (e.g. `int[]` can't be passed as a parameter of type `int`). Arrays are homogeneous. Arrays must be declared with an explicit size (except when it can be inferred from its initialization); however, this size can be determined at run-time (see below). The size of an array can be accessed and modified after declaration by 'banging' it (see below).
 
 ```
 mut int size = 10;
 mut int[size] my_array; // an array of length 10 filled with 0
-!my_array = size * 2;
+!my_array = size * 2; // the array is resized to length 20, padded with 0
 CLI:print(!my_array); // "20"
 ```
 
