@@ -87,7 +87,7 @@ By default, everything has internal linkage.
 
 You can specify a symbol have external linkage with `:` (see below `:PI` and `:abs(...)`). Only symbols in the global scope of a file labeled with a package name can have external linkage.
 
-To label a file with a package name, the first line of the file must be the keyword `package` followed by the namespace of the package (convention is to use UpperCamelCase; see below `package Math`).
+To label a file with a package name, the first line of the file must be the keyword `package` followed by the namespace of the package (convention is to use UpperCamelCase; see below `package Math`). Only one file can declare itself as a given package, and a file can only belong to one package. All files must belong to a package except the file declaring the main function (where it is optional).
 
 Symbols with external linkage are accessed through their package (see below `Math:abs(...);`). There is no explicit importing of packages (all are linked automatically).
 
