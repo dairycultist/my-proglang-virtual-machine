@@ -7,7 +7,7 @@ Ideally the VM would be written in C but it's easier to do that in JS so I'll do
 The virtual machine will come with built-in libraries (boilerplate!). Some ideas:
 - `GL` (exposes helpers for opening windows, rendering things, and overall just making desktop apps)
 - `Math` (standard math functions, e.g. `:sin(float rad, mut float out)`)
-- `CLI` (`:print(char[] string)`, `:readline(mut char[] string)`, etc)
+- `CLI` (`:println(char[] string)`, `:readline(mut char[] string)`, etc)
 - `Client` and `Server` (for netcode! can open TCP, UDP, HTTP connections, whatever!)
 
 Features
@@ -30,14 +30,20 @@ Arrays of a type behave as their own type (e.g. `int[]` can't be passed as a par
 mut int size = 10;
 mut int[size] my_array; // an array of length 10 filled with 0
 !my_array = size * 2; // the array is resized to length 20, padded with 0
-CLI:print(!my_array); // "20"
+CLI:println(!my_array); // "20"
 ```
 
-Strings are represented as char arrays (see below). Strings are NOT null-terminated.
+Strings are represented as char arrays (see below). Strings are NOT null-terminated. Assigning a string literal to a `char[]` that has already been declared will resize that `char[]` automatically to the length of the string literal. Strings may be concatenated with each other with `+`.
 
 ```
 char[] my_string = "hello";
-CLI:print(sizeof my_string); // "5"
+CLI:println(!my_string); // "5"
+
+char[] my_string2 = [ 'w', 'o', 'r', 'l', 'd', '!' ];
+CLI:println(!my_string2); // "6"
+
+my_string = my_string + " " + my_string2;
+CLI:println(my_string); // "hello world!"
 ```
 
 I have nooo idea how I'm gonna implement abstract data types.
@@ -65,7 +71,7 @@ fn foo(mut int x, int y) {
 fn main() {
   mut int my_num = 10;
   foo(mut my_num, 5);
-  CLI:print(my_num); // "20"
+  CLI:println(my_num); // "20"
 }
 ```
 
@@ -101,6 +107,6 @@ fn :abs(mut int x) {
 fn main() {
   mut int my_num = -20;
   Math:abs(mut my_num);
-  CLI:print(my_num); // "20"
+  CLI:println(my_num); // "20"
 }
 ```
