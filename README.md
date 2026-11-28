@@ -24,14 +24,13 @@ The primitives are:
 - `bool`; default value `false`
 - `char`; default value `\0`
 
-Arrays of a type behave as their own type (e.g. `int[]` can't be passed as a parameter of type `int`). Arrays are homogeneous. Arrays must be declared with a size; however, this size can be determined at run-time (see below), and can be changed after declaration by 'banging' it (see below). The size of an array can be accessed through overloaded 'banging' (see below).
+Arrays of a type behave as their own type (e.g. `int[]` can't be passed as a parameter of type `int`). Arrays are homogeneous. Arrays must be declared with an explicit size; however, this size can be determined at run-time (see below). The size of an array can be accessed and modified after declaration by 'banging' it (see below).
 
 ```
 mut int size = 10;
 mut int[size] my_array; // an array of length 10 filled with 0
-my_array![size * 2];
-my_array![mut size];
-CLI:print(size); // "20"
+!my_array = size * 2;
+CLI:print(!my_array); // "20"
 ```
 
 Strings are represented as char arrays (see below). Strings are NOT null-terminated.
