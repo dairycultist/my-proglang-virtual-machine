@@ -33,7 +33,9 @@ mut int[size] my_array; // an array of length 10 filled with 0
 CLI:println(!my_array); // "20"
 ```
 
-Strings are represented as char arrays (see below). Strings are NOT null-terminated. Assigning a string literal to a `char[]` that has already been declared will resize that `char[]` automatically to the length of the string literal. Strings may be concatenated with each other with `+`.
+Assigning an array to another array performs a deep copy, resizing the destination array automatically to the length of the source array; the source array may be another variable or an inline declaration, and the destination array may be already declared and initialized before the point of assignment. Arrays may be concatenated with each other with `+` (this does not mutate the original variables).
+
+Strings are represented as char arrays (see below). Strings are NOT null-terminated.
 
 ```
 char[] my_string = "hello";
