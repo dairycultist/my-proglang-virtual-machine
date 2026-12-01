@@ -6,16 +6,19 @@ the data stored by a node is directly accessible to all and only its descendants
 
 nodes (that have transforms) don't inherit transforms from their parent unless the parent is a TransformGroup; the parent-child relationship is primarily for sharing data
 
+nodes are not able to mutate each other's properties, except: data nodes can be mutated by their descendants, and group nodes can mutate their descendants.
+
 **data nodes** run their code when they're instantiated in order to initialize themself; otherwise, they don't do anything, only storing data for other nodes to access
 
-**graphical nodes** run their code before rendering; they're not allowed to mutate data in data nodes, and no other node is allowed to mutate a graphical node's properties
+**graphical nodes** run their code before rendering; they're not allowed to mutate external data.
 
-**event nodes** run their code in response to some event (an input, a frame, whatever); can mutate data in data nodes
+**Event nodes** run their code in response to some event (an input, a frame, whatever); they can mutate data they have access to.
 
-**group nodes** run their code before rendering, like graphical nodes; they are able to influence their children in certain set ways
+**Group nodes** run their code before rendering, like graphical nodes; they are able to influence their children in certain set ways.
 - **Group** does literally nothing
 - **TransformGroup** any transformations this group undergoes are copied onto its descendants
-- **ActivationGroup** if the `active` property is set to false, all graphical node children will stop rendering/updating, and all event node children will stop responding to events
+- **ActivationGroup** the `active` property of this group is copied to all its descendants, wherein if false, all graphical node children will stop rendering/updating, and all event node children will stop responding to events
+- **VisibilityGroup** the `visible` property of this group is copied to all its descendants, wherein if false, all graphical node children will stop rendering/updating
 
 ```
 Data { menuOpen = false; timer = 35; selectedRoom = 2; creatures=["bunny","cat"] }
