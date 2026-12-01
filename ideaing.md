@@ -13,7 +13,7 @@ Figuring out initialization order is gonna be really important (for data initial
 
 ## Nodes
 
-Nodes are the veins of your program, their structure in the node tree determining where blood (data) needs to go. The code nodes contain are the organs; they store, access, change, and change from the blood (data).
+Nodes are the veins of your program, their structure in the node tree determining where blood (data) needs to go. The code that nodes contain are the organs; they store, access, change, and themselves change from the blood (data). Some nodes have intrinsic properties that determine how they _look_, responding directly to the node's code, which itself may respond to the data it has access to -- your skin is an organ, too, and it changes how it looks depending on how your blood is doing!
 
 Nodes have a parent node, an arbitrary amount of child nodes, a body of code that runs in a certain context and does not maintain a state itself (100% private to this node), and private properties that this node's code can mutate. A node's personal properties are prefixed with `_` to distinguish them from properties exposed by ancestor data nodes (which may not be prefixed with such).
 
@@ -27,7 +27,6 @@ Nodes have a parent node, an arbitrary amount of child nodes, a body of code tha
 **Group nodes** run their code before rendering, like graphical nodes; they are able to influence their children in certain set ways.
 - **Group** has no special functionality. You can iterate over all its children in its code though!
 - **TransformGroup** when this node modifies its `transform` property, the corresponding transformation is copied onto its descendants (given they have the `transform` property)
-- **ActivationGroup** the `active` property of this group is copied to all its descendants, wherein if false, all graphical node children will stop rendering/updating, and all event node children will stop responding to events
 - **VisibilityGroup** the `visible` property of this group is copied to all its descendants, wherein if false, all graphical node children will stop rendering/updating
 
 |                                                                  | Data | Graphical | Event | Group |
