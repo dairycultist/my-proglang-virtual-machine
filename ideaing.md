@@ -14,9 +14,10 @@ Figuring out initialization order is gonna be really important (for interaction 
 
 **Data nodes** run their code when they're instantiated in order to initialize their data; after that, they only store data for other nodes to access and do not run further code. They are the only node type that can flag variables they declare with `property`, indicating they persist after the code terminates. An error occurs if a descendant data node of a data node X declares a property whose name has already been declared by X. A warning occurs if a node does the same but with a local variable (taking away the code's ability to access that property).
 
-**Graphical nodes** run their code before rendering solely to update how they look based on the data.
+**Graphical nodes** run their code before rendering solely to update how they look based on the data. These run in the editor, meaning you can change data node's properties and see how it changes the visuals in real time.
 
 **Event nodes** run their code in response to some event (an input, a frame, whatever).
+- **AnimationEvent** instead of running code you write, this comes with a convenient GUI editor for animating properties this node has access to (like Godot's).
 
 **Group nodes** run their code before rendering, like graphical nodes; they are able to influence their children in certain set ways.
 - **Group** has no special functionality. You can iterate over all its children in its code though!
