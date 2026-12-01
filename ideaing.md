@@ -1,16 +1,29 @@
 # declarative programming game engine
 
-built on nodes with relationships and constraints; one little imperative change can propagate through the whole tree as nodes adjust themselves to fit the new data
+built on nodes with relationships and constraints; one little imperative change can propagate through the whole tree as nodes update themselves to reflect the new data
 
-the data stored by a node is accessible to all and only its descendents
+the data stored by a node is accessible to all and only its descendents. you want two siblings to be able to get information from one-another? use a shared ancestor data node!
 
 nodes (that have transforms) don't inherit transforms from their parent unless the parent is a TransformGroup; the parent-child relationship is primarily for sharing data
 
 there's also just a bare Group node that does literally nothing
 
+data nodes run their code when they're instantiated in order to initialize themself; otherwise, they don't do anything, only storing data for other nodes to access
+
+graphical nodes run their code before rendering; they're not allowed to mutate data in data nodes, and no other node is allowed to mutate a graphical node's properties
+
+event nodes run their code in response to some event (an input, a frame, whatever); can mutate data in data nodes
+
 ```
-Data { menuOpen = false; timer = 35; }
-↳Text { text = "timer: " + timer; } // runs before rendering; is not allowed to mutate data, and no other node is allowed to mutate this node's properties
-↳OnFrame { timer++; } // runs every frame; can mutate data
+Data { menuOpen = false; timer = 35; selectedRoom = 2; }
+↳Text { text = "timer: " + timer; }
+↳OnFrame { timer++; }
 ↳OnKey<Esc> { menuOpen = !menuOpen; }
+↳Group
+ ↳Data { inRoom = 3; }
+  ↳Sprite { visible = menuOpen and selectedRoom == inRoom; }
+  ↳OnFrame { ... }
+ ↳Data { inRoom = 5; }
+  ↳Sprite { visible = menuOpen and selectedRoom == inRoom; }
+  ↳OnFrame { ... }
 ```
