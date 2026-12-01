@@ -13,7 +13,7 @@ Figuring out initialization order is gonna be really important (for data initial
 
 ## Nodes
 
-Nodes are the veins of your program, their structure in the node tree determining where blood (data) comes from and where it can go. The code that nodes contain are the organs; they store, access, change, and themselves change from the blood (data). Some nodes have intrinsic properties that determine how they *look* (only the node's own code can directly access/mutate these; other nodes can only do so indirectly through shared data the code depends on) -- your skin is an organ, too, and when your blood changes due to liver disease, it will change how it looks, too!
+Nodes are the veins of your program, their structure in the node tree determining where blood (data) comes from and where it can go. The code that nodes contain are the organs; they store, access, change, and themselves change from the blood (data). Some nodes have intrinsic properties that determine how they *look* (only the node's own code can directly access/mutate these; other nodes can only do so indirectly through shared data the code depends on) -- your skin is an organ, too, and its color can be changed by your liver (if it's, well, diseased) because of the blood they share!
 
 Nodes have a parent node, an arbitrary amount of child nodes, a body of code that runs in a certain context and does not maintain a state itself (100% private to this node), and private properties that this node's code can mutate. A node's personal properties are prefixed with `_` to distinguish them from properties exposed by ancestor data nodes (which may not be prefixed with such).
 
