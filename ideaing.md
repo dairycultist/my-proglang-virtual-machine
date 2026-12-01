@@ -4,14 +4,16 @@ built on nodes with relationships and constraints; one little imperative change 
 
 Generally, nodes don't inherit transforms from their parent; the parent-child relationship is primarily for sharing data. The data stored by a data node is directly accessible to all and only its descendants; siblings communicate by passing data through a shared ancestor data node. Store data above you so you can share it with others!! You should only have to look UP to find data you need for processing; nodes below or beside you should put their data up there that you need!
 
+Figuring out initialization order is gonna be really important (for data initialization. reflection of child nodes needs to be set up before those reflections are used, ancestor data nodes should be loaded before their descendant data nodes so that the latter's initialization can depend on the former's).
+
+## Nodes
+
+A node is a data structure that exists within a larger data structure, the node tree. Nodes have a parent node, an arbitrary amount of child nodes, a body of code that runs in a certain context and does not maintain a state itself (100% private to this node), and private properties that this node's code can mutate. A node's personal properties are prefixed with `_` to distinguish them from properties exposed by ancestor data nodes (which may not be prefixed with such).
+
 **Special data types:**
 - Alert : literally just a boolean except it automatically sets itself to false after one frame.
 - Node : lets you store a node, which allows nodes that don't have a familial relationship with that node to still access that node. reflection!
 - AnimationState : composed of a string `name` representing what animation to be currently playing, a float `time` (doesn't wrap, but will be modulo-ed by whatever AnimationEvent is using it to keep track of where to play the animation), and a float `deltaTime` which determines how much the time variable changes per second
-
-A node's personal properties are prefixed with `_` to distinguish them from properties exposed by ancestor data nodes (which may not be prefixed with such).
-
-Figuring out initialization order is gonna be really important (for interaction with reflection among other things)
 
 **Data nodes** run their code when they're instantiated in order to initialize their data; after that, they only store data for other nodes to access and do not run further code. They are the only node type that can flag variables they declare with `property`, indicating they persist after the code terminates. An error occurs if a descendant data node of a data node X declares a property whose name has already been declared by X. A warning occurs if a node does the same but with a local variable (taking away the code's ability to access that property).
 
@@ -32,6 +34,8 @@ Figuring out initialization order is gonna be really important (for interaction 
 | Ancestor data nodes' properties                                  | R/W  | R         | R/W   | R/W   |
 | Properties of nodes stored in<br>ancestor data nodes' properties | R/W  | R         | R/W   | R/W   |
 | Descendant nodes' properties                                     | ❌   | ❌        | ❌    | R/W   |
+
+## Example
 
 ```
 Data { property menuOpen = false; intermediary = 5 * 3; property timer = intermediary; property selectedRoom = 2; property creatures = ["bunny","cat"]; }
