@@ -7,6 +7,7 @@ Generally, nodes don't inherit transforms from their parent; the parent-child re
 **Special data types:**
 - Alert : literally just a boolean except it automatically sets itself to false after one frame.
 - Node : lets you store a node, which allows nodes that don't have a familial relationship with that node to still access that node. reflection!
+- AnimationState : composed of a string `name` representing what animation to be currently playing, a float `time` (doesn't wrap, but will be modulo-ed by whatever AnimationEvent is using it to keep track of where to play the animation), and a float `deltaTime` which determines how much the time variable changes per second
 
 A node's personal properties are prefixed with `_` to distinguish them from properties exposed by ancestor data nodes (which may not be prefixed with such).
 
@@ -17,7 +18,7 @@ Figuring out initialization order is gonna be really important (for interaction 
 **Graphical nodes** run their code before rendering solely to update how they look based on the data. These run in the editor, meaning you can change data node's properties and see how it changes the visuals in real time.
 
 **Event nodes** run their code in response to some event (an input, a frame, whatever).
-- **AnimationEvent** instead of running code you write, this comes with a convenient GUI editor for animating properties this node has access to (like Godot's).
+- **AnimationEvent** instead of running code you write, this comes with a convenient GUI editor for animating properties this node has access to (like Godot's). Must be linked to an AnimationState property somewhere in its ancestry to determine what animation to play and how.
 
 **Group nodes** run their code before rendering, like graphical nodes; they are able to influence their children in certain set ways.
 - **Group** has no special functionality. You can iterate over all its children in its code though!
