@@ -18,7 +18,7 @@ For the sake of completeness, I will have a way of accessing any node via an abs
 
 **Group nodes** run their code before rendering, like graphical nodes; they are able to influence their children in certain set ways.
 - **Group** does literally nothing
-- **TransformGroup** any transformations this group undergoes are copied onto its descendants (given they have the `transform` property)
+- **TransformGroup** when this node modifies its `transform` property, the corresponding transformation is copied onto its descendants (given they have the `transform` property)
 - **ActivationGroup** the `active` property of this group is copied to all its descendants, wherein if false, all graphical node children will stop rendering/updating, and all event node children will stop responding to events
 - **VisibilityGroup** the `visible` property of this group is copied to all its descendants, wherein if false, all graphical node children will stop rendering/updating
 
