@@ -10,7 +10,7 @@ nodes are not able to mutate each other's properties, except: data nodes can be 
 
 For the sake of completeness, I will have a way of accessing any node via an absolute path, letting you modify data of data nodes you aren't a descendant of, instance children into certain branches, etc.
 
-**Data nodes** run their code when they're instantiated in order to initialize themself; after that, they only store data for other nodes to access and do not run code.
+**Data nodes** run their code when they're instantiated in order to initialize their data; after that, they only store data for other nodes to access and do not run further code.
 
 **Graphical nodes** run their code before rendering; they're not allowed to mutate external data.
 
@@ -23,7 +23,7 @@ For the sake of completeness, I will have a way of accessing any node via an abs
 - **VisibilityGroup** the `visible` property of this group is copied to all its descendants, wherein if false, all graphical node children will stop rendering/updating
 
 ```
-Data { menuOpen = false; timer = 35; selectedRoom = 2; creatures=["bunny","cat"] }
+Data { menuOpen = false; timer = 35; selectedRoom = 2; creatures=["bunny","cat"]; }
 ↳Text { text = floor(timer / 3600) + "AM"; }
 ↳OnFrame { timer++; }
 ↳OnKey<Esc> { menuOpen = !menuOpen; }
