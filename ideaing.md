@@ -2,7 +2,7 @@
 
 built on nodes with relationships and constraints; one little imperative change can propagate through the whole tree as nodes update themselves to reflect the new data
 
-Generally, nodes don't inherit transforms from their parent; the parent-child relationship is primarily for sharing data. The data stored by a data node is directly accessible to all and only its descendants; siblings communicate by passing data through a shared ancestor data node. Store data above you so you can share it with others!!
+Generally, nodes don't inherit transforms from their parent; the parent-child relationship is primarily for sharing data. The data stored by a data node is directly accessible to all and only its descendants; siblings communicate by passing data through a shared ancestor data node. Store data above you so you can share it with others!! You should only have to look UP to find data you need for processing; nodes below or beside you should put their data up there that you need!
 
 **Special data types:**
 - Alert : literally just a boolean except it automatically sets itself to false after one frame.
