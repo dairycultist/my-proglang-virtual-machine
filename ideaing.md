@@ -6,8 +6,11 @@ Generally, nodes don't inherit transforms from their parent; the parent-child re
 
 **Special data types:**
 - Alert : literally just a boolean except it automatically sets itself to false after one frame.
+- Node : lets you store a node, which allows nodes that don't have a familial relationship with that node to still access that node. reflection!
 
 A node's personal properties are prefixed with `_` to distinguish them from properties exposed by ancestor data nodes.
+
+Figuring out initialization order is gonna be really important (for interaction with reflection among other things)
 
 For the sake of completeness, I will have a way of accessing any node via an absolute path, letting you modify data of data nodes you aren't a descendant of, instance children into certain branches, etc.
 
@@ -23,11 +26,12 @@ For the sake of completeness, I will have a way of accessing any node via an abs
 - **ActivationGroup** the `active` property of this group is copied to all its descendants, wherein if false, all graphical node children will stop rendering/updating, and all event node children will stop responding to events
 - **VisibilityGroup** the `visible` property of this group is copied to all its descendants, wherein if false, all graphical node children will stop rendering/updating
 
-|                                 | Data | Graphical | Event | Group |
-|---------------------------------|------|-----------|-------|-------|
-| Its own properties              | R/W  | R/W       | R/W   | R/W   |
-| Ancestor data nodes' properties | R/W  | R         | R/W   | R/W   |
-| Descendant nodes' properties    | ❌   | ❌        | ❌    | R/W   |
+|                                                                  | Data | Graphical | Event | Group |
+|------------------------------------------------------------------|------|-----------|-------|-------|
+| Its own properties                                               | R/W  | R/W       | R/W   | R/W   |
+| Ancestor data nodes' properties                                  | R/W  | R         | R/W   | R/W   |
+| Properties of nodes stored in<br>ancestor data nodes' properties | R/W  | R         | R/W   | R/W   |
+| Descendant nodes' properties                                     | ❌   | ❌        | ❌    | R/W   |
 
 ```
 Data { property menuOpen = false; intermediary = 5 * 3; property timer = intermediary; property selectedRoom = 2; property creatures = ["bunny","cat"]; }
