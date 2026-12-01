@@ -6,14 +6,16 @@ Generally, nodes don't inherit transforms from their parent; the parent-child re
 
 Figuring out initialization order is gonna be really important (for data initialization. reflection of child nodes needs to be set up before those reflections are used, ancestor data nodes should be loaded before their descendant data nodes so that the latter's initialization can depend on the former's).
 
-## Nodes
-
-A node is a data structure that exists within a larger data structure, the node tree. Nodes have a parent node, an arbitrary amount of child nodes, a body of code that runs in a certain context and does not maintain a state itself (100% private to this node), and private properties that this node's code can mutate. A node's personal properties are prefixed with `_` to distinguish them from properties exposed by ancestor data nodes (which may not be prefixed with such).
-
 **Special data types:**
 - Alert : literally just a boolean except it automatically sets itself to false after one frame.
 - Node : lets you store a node, which allows nodes that don't have a familial relationship with that node to still access that node. reflection!
 - AnimationState : composed of a string `name` representing what animation to be currently playing, a float `time` (doesn't wrap, but will be modulo-ed by whatever AnimationEvent is using it to keep track of where to play the animation), and a float `deltaTime` which determines how much the time variable changes per second
+
+## Nodes
+
+Nodes are the veins of your program, their structure in the node tree determining where blood (data) needs to go. The code nodes contain are the organs; they store, access, change, and change from the blood (data).
+
+Nodes have a parent node, an arbitrary amount of child nodes, a body of code that runs in a certain context and does not maintain a state itself (100% private to this node), and private properties that this node's code can mutate. A node's personal properties are prefixed with `_` to distinguish them from properties exposed by ancestor data nodes (which may not be prefixed with such).
 
 **Data nodes** run their code when they're instantiated in order to initialize their data; after that, they only store data for other nodes to access and do not run further code. They are the only node type that can flag variables they declare with `property`, indicating they persist after the code terminates. An error occurs if a descendant data node of a data node X declares a property whose name has already been declared by X. A warning occurs if a node does the same but with a local variable (taking away the code's ability to access that property).
 
