@@ -22,7 +22,7 @@ Nodes have a parent node, an arbitrary amount of child nodes, a body of code tha
 **Graphical nodes** run their code before rendering solely to update how they look based on the data. These run in the editor, meaning you can change data node's properties and see how it changes the visuals in real time.
 
 **Event nodes** run their code in response to some event (an input, a frame, whatever).
-- **AnimationEvent** instead of running code you write, this comes with a convenient GUI editor for animating properties this node has access to (like Godot's). Must be linked to an AnimationState property somewhere in its ancestry to determine what animation to play and how.
+- **AnimationEvent** Procedural animation is going to be more than enough for most animations (*especially* UI). But for complex animations, you may want a more artist-oriented system. Instead of running code you write, this node comes with a convenient GUI editor for animating properties this node has access to (like Godot's). It must be linked to an AnimationState property somewhere in its ancestry to determine what animation to play and how.
 
 **Group nodes** run their code before rendering, like graphical nodes; they are able to influence their children in certain set ways.
 - **Group** has no special functionality. You can iterate over all its children in its code though!
