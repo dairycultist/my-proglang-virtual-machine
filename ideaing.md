@@ -18,17 +18,19 @@ nodes (that have transforms) don't inherit transforms from their parent unless t
 - **ActivationGroup** if the `active` property is set to false, all graphical node children will stop rendering/updating, and all event node children will stop responding to events
 
 ```
-Data { menuOpen = false; timer = 35; selectedRoom = 2; }
+Data { menuOpen = false; timer = 35; selectedRoom = 2; creatures=["bunny","cat"] }
 ↳Text { text = floor(timer / 3600) + "AM"; }
 ↳OnFrame { timer++; }
 ↳OnKey<Esc> { menuOpen = !menuOpen; }
 ↳OnKey<A> { selectedRoom--; }
 ↳OnKey<D> { selectedRoom++; }
 ↳Group
- ↳Data { inRoom = 3; }
-  ↳Sprite { visible = menuOpen and selectedRoom == inRoom; }
-  ↳OnFrame { ... }
- ↳Data { inRoom = 5; }
-  ↳Sprite { visible = menuOpen and selectedRoom == inRoom; }
-  ↳OnFrame { ... }
+ ↳Data { inRoom = 3; enabled = true; name = "bunny"; }
+  ↳ActivationGroup { active = enabled and creatures.contains(name); }
+   ↳Sprite { visible = menuOpen and selectedRoom == inRoom; }
+   ↳OnFrame { ... }
+ ↳Data { inRoom = 5; enabled = true; name = "cat"; }
+  ↳ActivationGroup { active = enabled and creatures.contains(name); }
+   ↳Sprite { visible = menuOpen and selectedRoom == inRoom; }
+   ↳OnFrame { ... }
 ```
