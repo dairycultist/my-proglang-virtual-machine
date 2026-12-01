@@ -2,7 +2,7 @@
 
 built on nodes with relationships and constraints; one little imperative change can propagate through the whole tree as nodes update themselves to reflect the new data
 
-the data stored by a node is accessible to all and only its descendents. you want two siblings to be able to get information from one-another? use a shared ancestor data node!
+the data stored by a node is directly accessible to all and only its descendants. siblings can communicate by passing data through a shared parent data node, by iterating over the children of their parent, by getting each other's nodes via absolute paths ($path/to/node)...
 
 nodes (that have transforms) don't inherit transforms from their parent unless the parent is a TransformGroup; the parent-child relationship is primarily for sharing data
 
