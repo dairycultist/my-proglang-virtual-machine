@@ -16,9 +16,11 @@ event nodes run their code in response to some event (an input, a frame, whateve
 
 ```
 Data { menuOpen = false; timer = 35; selectedRoom = 2; }
-↳Text { text = "timer: " + timer; }
+↳Text { text = floor(timer / 3600) + "AM"; }
 ↳OnFrame { timer++; }
 ↳OnKey<Esc> { menuOpen = !menuOpen; }
+↳OnKey<A> { selectedRoom--; }
+↳OnKey<D> { selectedRoom++; }
 ↳Group
  ↳Data { inRoom = 3; }
   ↳Sprite { visible = menuOpen and selectedRoom == inRoom; }
