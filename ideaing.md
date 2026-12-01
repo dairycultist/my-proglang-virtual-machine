@@ -2,11 +2,11 @@
 
 built on nodes with relationships and constraints; one little imperative change can propagate through the whole tree as nodes update themselves to reflect the new data
 
-The data stored by a data node is directly accessible to all and only its descendants; siblings communicate by passing data through a shared parent data node.
+The data stored by a data node is directly accessible to all and only its descendants; siblings communicate by passing data through a shared ancestor data node.
 
 Generally, nodes don't inherit transforms from their parent; the parent-child relationship is primarily for sharing data.
 
-nodes are not able to mutate each other's properties, except: data nodes can be mutated by their descendants, and group nodes can mutate their descendants.
+A node's personal properties are prefixed with `_` to distinguish them from properties exposed by ancestor data nodes. Nodes are not able to mutate each other's personal properties, except: data nodes can be mutated by their descendants, and group nodes can mutate their descendants.
 
 For the sake of completeness, I will have a way of accessing any node via an absolute path, letting you modify data of data nodes you aren't a descendant of, instance children into certain branches, etc.
 
@@ -23,19 +23,19 @@ For the sake of completeness, I will have a way of accessing any node via an abs
 - **VisibilityGroup** the `visible` property of this group is copied to all its descendants, wherein if false, all graphical node children will stop rendering/updating
 
 ```
-Data { property menuOpen = false; x = 5; x = x * 2; property timer = x; property selectedRoom = 2; property creatures = ["bunny","cat"]; }
-↳Text { text = floor(timer / 3600) + "AM"; }
+Data { property menuOpen = false; intermediary = 5 * 3; property timer = intermediary; property selectedRoom = 2; property creatures = ["bunny","cat"]; }
+↳Text { _text = floor(timer / 3600) + "AM"; }
 ↳OnFrame { timer++; }
 ↳OnKey<Esc> { menuOpen = !menuOpen; }
 ↳OnKey<A> { selectedRoom--; }
 ↳OnKey<D> { selectedRoom++; }
 ↳Group
- ↳Data { inRoom = 3; enabled = true; name = "bunny"; }
-  ↳ActivationGroup { active = enabled and creatures.contains(name); }
-   ↳Sprite { visible = menuOpen and selectedRoom == inRoom; }
+ ↳Data { property inRoom = 3; property enabled = true; property name = "bunny"; }
+  ↳ActivationGroup { _active = enabled and creatures.contains(name); }
+   ↳Sprite { _visible = menuOpen and selectedRoom == inRoom; }
    ↳OnFrame { ... }
- ↳Data { inRoom = 5; enabled = true; name = "cat"; }
-  ↳ActivationGroup { active = enabled and creatures.contains(name); }
-   ↳Sprite { visible = menuOpen and selectedRoom == inRoom; }
+ ↳Data { property inRoom = 5; property enabled = true; property name = "cat"; }
+  ↳ActivationGroup { _active = enabled and creatures.contains(name); }
+   ↳Sprite { _visible = menuOpen and selectedRoom == inRoom; }
    ↳OnFrame { ... }
 ```
