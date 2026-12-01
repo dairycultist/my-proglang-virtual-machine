@@ -2,9 +2,9 @@
 
 built on nodes with relationships and constraints; one little imperative change can propagate through the whole tree as nodes update themselves to reflect the new data
 
-the data stored by a node is directly accessible to all and only its descendants. siblings communicate by passing data through a shared parent data node
+The data stored by a data node is directly accessible to all and only its descendants; siblings communicate by passing data through a shared parent data node.
 
-nodes (that have transforms) don't inherit transforms from their parent unless the parent is a TransformGroup; the parent-child relationship is primarily for sharing data
+Generally, nodes don't inherit transforms from their parent; the parent-child relationship is primarily for sharing data.
 
 nodes are not able to mutate each other's properties, except: data nodes can be mutated by their descendants, and group nodes can mutate their descendants.
 
@@ -18,7 +18,7 @@ For the sake of completeness, I will have a way of accessing any node via an abs
 
 **Group nodes** run their code before rendering, like graphical nodes; they are able to influence their children in certain set ways.
 - **Group** does literally nothing
-- **TransformGroup** any transformations this group undergoes are copied onto its descendants
+- **TransformGroup** any transformations this group undergoes are copied onto its descendants (given they have the `transform` property)
 - **ActivationGroup** the `active` property of this group is copied to all its descendants, wherein if false, all graphical node children will stop rendering/updating, and all event node children will stop responding to events
 - **VisibilityGroup** the `visible` property of this group is copied to all its descendants, wherein if false, all graphical node children will stop rendering/updating
 
