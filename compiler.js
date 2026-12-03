@@ -3,7 +3,7 @@ function tokenize(string) {
     const tokenTypes = [
         [ "KEYWORD", /^([a-zA-Z][0-9a-zA-Z_]*|_[0-9a-zA-Z_]*[a-zA-Z][0-9a-zA-Z_]*)/ ], // must not start with a number, must contain a letter, and can only have alphanumeric + underscore
         [ "FLOAT", /^([0-9]+\.[0-9]+)/ ],
-        [ "INT", /^([0-9]+)/ ], // doesn't include negative; - is both a binary and unary operator (+ as well)
+        [ "INT", /^([0-9]+)/ ], // doesn't include negative; - is both a binary and unary operator
         [ "PAREN_OPEN", /^\(/ ],
         [ "PAREN_CLOSE", /^\)/ ],
         [ "STMT_END", /^;/ ],
@@ -14,7 +14,7 @@ function tokenize(string) {
         [ "ASSIGN", /^=/ ],
         [ "PLUS", /^\+/ ],
         [ "MINUS", /^-/ ],
-        // AND, OR, NOT, LESS_THAN, GREATER_THAN, LESS_EQ_THAN, GREATER_EQ_THAN
+        // AND, OR, NOT, MULTIPLY, DIVIDE, LESS_THAN, GREATER_THAN, LESS_EQ_THAN, GREATER_EQ_THAN
     ];
 
     const reservedKeywordTypes = [
@@ -102,6 +102,29 @@ function parse(tokens) {
 
     const parseExpression = (tokens) => {
 
+        const parseOperand = (tokens) => {
+
+            let expression;
+
+            if (match(tokens, "MINUS")) {
+                tokens.shift();
+                if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "KEYWORD")) {
+                    expression = [ "NEGATIVE", tokens[0] ];
+                } else {
+                    console.log("Invalid structure found during parsing.");
+                    process.exit(1);
+                }
+            } else if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "KEYWORD")) {
+                expression = tokens[0];
+            } else {
+                console.log("Invalid structure found during parsing.");
+                process.exit(1);
+            }
+            tokens.shift();
+
+            return expression;
+        };
+
         // 1 + 2 * 3
         // 1
         // ["+", 1, 2]
@@ -112,17 +135,8 @@ function parse(tokens) {
         // ["*", 1, 2]
         // ["+", ["*", 1, 2], 3]
 
-        let expression;
-
         // parsing the first part of an expression is different from the rest
-        // TODO remember unary operators
-        if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "KEYWORD")) {
-            expression = tokens[0];
-        } else {
-            console.log("Invalid structure found during parsing.");
-            process.exit(1);
-        }
-        tokens.shift();
+        let expression = parseOperand(tokens);
 
         // parse the rest of the expression (operator + argument pairs)
         while (tokens.length != 0 && tokens[0] != "PAREN_CLOSE" && tokens[0] != "COMMA") {
@@ -132,13 +146,7 @@ function parse(tokens) {
             if (match(tokens, "PLUS") || match(tokens, "MINUS")) {
                 operator = tokens[0][0];
                 tokens.shift();
-                if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "KEYWORD")) {
-                    expression = [operator, expression, tokens[0] ];
-                    tokens.shift();
-                } else {
-                    console.log("Invalid structure found during parsing.");
-                    process.exit(1);
-                }
+                expression = [operator, expression, parseOperand(tokens) ];
             } else {
                 console.log("Invalid structure found during parsing.");
                 process.exit(1);
@@ -184,7 +192,7 @@ function parse(tokens) {
 //////////////////////////////////////////////////////////////////////////////
 
 const code = `
-if (40.0 + cat) {
+if (-40.0 + cat + -4) {
 }
 `;
 
