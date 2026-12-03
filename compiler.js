@@ -104,6 +104,34 @@ function parse(tokens) {
 
     const parseExpression = (tokens) => {
 
+        const doesRightPrecede = (leftOperator, rightOperator) => {
+
+            if (leftOperator == rightOperator)
+                return false;
+
+            const ranking = [
+                // lowest
+                [ "EQUALS" ],
+                [ "PLUS", "MINUS" ],
+                [ "MULTIPLY", "DIVIDE" ],
+                // highest
+            ];
+
+            let leftRank, rightRank;
+
+            for (let i = 0; i < ranking.length; i++) {
+                for (const op of ranking[i]) {
+                    if (leftOperator == op) {
+                        leftRank = i;
+                    } else if (rightOperator == op) {
+                        rightRank = i;
+                    }
+                }
+            }
+
+            return leftRank < rightRank;
+        };
+
         const parseOperand = (tokens) => {
 
             let expression;
@@ -145,14 +173,10 @@ function parse(tokens) {
 
             let operator;
 
-            if (match(tokens, "PLUS") || match(tokens, "MINUS")) {
+            if (match(tokens, "EQUALS") || match(tokens, "PLUS") || match(tokens, "MINUS") || match(tokens, "MULTIPLY") || match(tokens, "DIVIDE")) {
                 operator = tokens[0][0];
                 tokens.shift();
-                expression = [operator, expression, parseOperand(tokens) ];
-            } else if (match(tokens, "MULTIPLY") || match(tokens, "DIVIDE")) {
-                operator = tokens[0][0];
-                tokens.shift();
-                if (Array.isArray(expression) && (expression[0] == "PLUS" || expression[0] == "MINUS")) {
+                if (Array.isArray(expression) && doesRightPrecede(expression[0], operator)) {
                     expression[2] = [operator, expression[2], parseOperand(tokens) ];
                 } else {
                     expression = [operator, expression, parseOperand(tokens) ];
@@ -202,7 +226,7 @@ function parse(tokens) {
 //////////////////////////////////////////////////////////////////////////////
 
 const code = `
-if (-40.0 + 1 * 4) {
+if (4 == 3 + 1) {
 }
 `;
 
