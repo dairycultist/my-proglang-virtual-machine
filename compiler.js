@@ -11,6 +11,7 @@ function tokenize(string) {
         [ "BLOCK_END", /^}/ ],
         [ "COMMA", /^,/ ],
         [ "EQUALS", /^==/ ],
+        [ "NOT_EQUALS", /^!=/ ],
         [ "ASSIGN", /^=/ ],
         [ "NOT", /^!/ ],
         [ "PLUS", /^\+/ ],
@@ -113,7 +114,7 @@ function parse(tokens) {
 
             const ranking = [
                 // lowest
-                [ "EQUALS" ],
+                [ "EQUALS", "NOT_EQUALS" ],
                 [ "PLUS", "MINUS" ],
                 [ "MULTIPLY", "DIVIDE" ],
                 // highest
@@ -136,26 +137,24 @@ function parse(tokens) {
 
         const parseOperand = (tokens) => {
 
-            let expression;
+            let expression = null;
 
+            // unary operator
             if (match(tokens, "MINUS")) {
                 tokens.shift();
-                if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "KEYWORD")) {
-                    expression = [ "NEGATIVE", tokens[0] ];
-                } else {
-                    console.log("Invalid structure found during parsing.");
-                    process.exit(1);
-                }
+                expression = [ "NEGATIVE" ];
             } else if (match(tokens, "NOT")) {
                 tokens.shift();
-                if (match(tokens, "BOOL") || match(tokens, "KEYWORD")) {
-                    expression = [ "NOT", tokens[0] ];
+                expression = [ "NOT" ];
+            }
+            
+            // TODO detect PAREN_OPEN
+            if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "KEYWORD")) {
+                if (Array.isArray(expression)) {
+                    expression.push(tokens[0]);
                 } else {
-                    console.log("Invalid structure found during parsing.");
-                    process.exit(1);
+                    expression = tokens[0];
                 }
-            } else if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "KEYWORD")) {
-                expression = tokens[0];
             } else {
                 console.log("Invalid structure found during parsing.");
                 process.exit(1);
@@ -173,7 +172,7 @@ function parse(tokens) {
 
             let operator;
 
-            if (match(tokens, "EQUALS") || match(tokens, "PLUS") || match(tokens, "MINUS") || match(tokens, "MULTIPLY") || match(tokens, "DIVIDE")) {
+            if (match(tokens, "EQUALS") || match(tokens, "NOT_EQUALS") || match(tokens, "PLUS") || match(tokens, "MINUS") || match(tokens, "MULTIPLY") || match(tokens, "DIVIDE")) {
                 operator = tokens[0][0];
                 tokens.shift();
                 // 1 + 2 * 3  ->  1  ->  ["+", 1, 2]  ->  ["+", 1, ["*", 2, 3]]
@@ -228,7 +227,7 @@ function parse(tokens) {
 //////////////////////////////////////////////////////////////////////////////
 
 const code = `
-if (!x == false) {
+if (!x != false) {
 }
 `;
 
