@@ -18,9 +18,12 @@ Strong-typed, imperative
 
 Types include `int`, `float`, `sprite`, `model`, `font`, and `string`.
 
-There are three functions for drawing (with a bunch of overloads I'd guess for more fine-grained drawing, like scaling a sprite):
+There are three functions for drawing (with a bunch of overloads I'd guess for more fine-grained drawing, like rotating, scaling, or even setting the blend mode of a sprite):
 - `draw_sprite(sprite s, float x, float y)`
+  - Depends on `set_viewport(float x, float y, float a)` (viewport is just the word for 2D camera here)
 - `draw_model(model m, float x, float y, float z)`
   - Depends on `set_camera(float x, float y, float z, float a_x, float a_y, float a_z)`
 - `draw_string(string s, float size, float x, float y)`
   - Depends on `set_font(font f)`
+
+Maaaaybe also `draw_model_icon` which renders the model as if it were a sprite, independent of the camera.
