@@ -91,7 +91,7 @@ function parse(tokens) {
 
     const match = (tokens, ...pattern) => {
         for (let i = 0; i < pattern.length; i++) {
-            if (tokens[i][0] != pattern[i])
+            if (!tokens[i] || tokens[i][0] != pattern[i])
                 return false;
         }
         return true;
@@ -99,7 +99,7 @@ function parse(tokens) {
 
     const consume = (tokens, ...pattern) => {
         for (let i = 0; i < pattern.length; i++) {
-            if (tokens[0][0] == pattern[i]) {
+            if (tokens[0] && tokens[0][0] == pattern[i]) {
                 tokens.shift();
             } else {
                 fail("Invalid structure found during parsing.");
@@ -208,12 +208,34 @@ function parse(tokens) {
             const statement = [];
 
             if (match(tokens, "IF", "PAREN_OPEN")) {
+
                 consume(tokens, "IF", "PAREN_OPEN");
                 statement.push("IF");
                 statement.push(parseExpression(tokens));
                 consume(tokens, "PAREN_CLOSE", "BLOCK_START");
                 statement.push(parseStatements(tokens));
                 consume(tokens, "BLOCK_END");
+
+                let substatement = statement;
+
+                while (match(tokens, "ELIF", "PAREN_OPEN")) {
+
+                    consume(tokens, "ELIF", "PAREN_OPEN");
+                    substatement.push([[ "IF" ]]);
+                    substatement = substatement[3][0];
+                    substatement.push(parseExpression(tokens));
+                    consume(tokens, "PAREN_CLOSE", "BLOCK_START");
+                    substatement.push(parseStatements(tokens));
+                    consume(tokens, "BLOCK_END");
+                }
+
+                if (match(tokens, "ELSE")) {
+
+                    consume(tokens, "ELSE");
+                    consume(tokens, "BLOCK_START");
+                    substatement.push(parseStatements(tokens));
+                    consume(tokens, "BLOCK_END");
+                }
             } else {
                 fail("Invalid structure found during parsing.");
             }
@@ -230,7 +252,9 @@ function parse(tokens) {
 //////////////////////////////////////////////////////////////////////////////
 
 const code = `
-if (!x != -(false + 2)) {
+if (x) {
+} elif (x) {
+} else {
 }
 `;
 
