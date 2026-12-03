@@ -1,10 +1,11 @@
 function tokenize(string) {
 
     const tokenTypes = [
-        [ "KEYWORD", /^([a-zA-Z][a-zA-Z_]*|[a-zA-Z_]*[a-zA-Z])/ ],
-        [ "NUMBER",  /^([0-9]+(?:\.[0-9]+)?)/ ], // doesn't include negative; - is both a binary and unary operator (+ as well)
-        [ "PAREN_LEFT", /^\(/ ],
-        [ "PAREN_RIGHT", /^\)/ ],
+        [ "KEYWORD", /^([a-zA-Z][0-9a-zA-Z_]*|_[0-9a-zA-Z_]*[a-zA-Z][0-9a-zA-Z_]*)/ ], // must not start with a number, must contain a letter, and can only have alphanumeric + underscore
+        [ "FLOAT", /^([0-9]+\.[0-9]+)/ ],
+        [ "INT", /^([0-9]+)/ ], // doesn't include negative; - is both a binary and unary operator (+ as well)
+        [ "PAREN_OPEN", /^\(/ ],
+        [ "PAREN_CLOSE", /^\)/ ],
         [ "STMT_END", /^;/ ],
         [ "BLOCK_START", /^{/ ],
         [ "BLOCK_END", /^}/ ],
@@ -18,6 +19,12 @@ function tokenize(string) {
         [ "IF", /^if$/i ],
         [ "ELIF", /^elif$/i ],
         [ "ELSE", /^else$/i ],
+        [ "FUNCTION", /^fn$/i ],
+        [ "TYPE_INT", /^int$/i ],
+        [ "TYPE_FLOAT", /^float$/i ],
+        [ "TYPE_BOOL", /^bool$/i ],
+        [ "TRUE", /^true$/i ],
+        [ "FALSE", /^false$/i ],
     ];
 
     const tokens = [];
@@ -73,16 +80,71 @@ function tokenize(string) {
 
 function parse(tokens) {
 
-    for (const token of tokens)
-        console.log(token);
+    const match = (tokens, ...pattern) => {
+        for (let i = 0; i < pattern.length; i++) {
+            if (tokens[i][0] != pattern[i])
+                return false;
+        }
+        return true;
+    };
+
+    const consume = (tokens, ...pattern) => {
+        for (let i = 0; i < pattern.length; i++) {
+            if (tokens[0][0] == pattern[i]) {
+                tokens.shift();
+            } else {
+                console.log("Invalid structure found during parsing.");
+                process.exit(1);
+            }
+        }
+    };
+
+    const parseExpression = (tokens) => {
+
+        consume(tokens, "KEYWORD");
+
+        return [];
+    };
+
+    const parseStatements = (tokens) => {
+
+        const statements = [];
+
+        while (tokens.length != 0 && tokens[0] != "BLOCK_END") {
+
+            const statement = [];
+
+            if (match(tokens, "IF", "PAREN_OPEN")) {
+
+                consume(tokens, "IF", "PAREN_OPEN");
+                statement.push("IF");
+                statement.push(parseExpression(tokens));
+                consume(tokens, "PAREN_CLOSE");
+                consume(tokens, "BLOCK_START");
+                statement.push(parseStatements(tokens));
+                consume(tokens, "BLOCK_END");
+
+            } else {
+                console.log("Invalid structure found during parsing.");
+                process.exit(0);
+            }
+
+            statements.push(statement);
+        }
+
+        return statements;
+    };
+
+    return parseStatements(tokens);
 }
 
 //////////////////////////////////////////////////////////////////////////////
 
 const code = `
 if (cat) {
-    my_cat = 20-120.1;
 }
 `;
 
 const tree = parse(tokenize(code));
+
+console.log(tree);
