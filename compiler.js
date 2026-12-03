@@ -14,7 +14,9 @@ function tokenize(string) {
         [ "ASSIGN", /^=/ ],
         [ "PLUS", /^\+/ ],
         [ "MINUS", /^-/ ],
-        // AND, OR, NOT, MULTIPLY, DIVIDE, LESS_THAN, GREATER_THAN, LESS_EQ_THAN, GREATER_EQ_THAN
+        [ "MULTIPLY", /^\*/ ],
+        [ "DIVIDE", /^\// ],
+        // AND, OR, NOT, LESS_THAN, GREATER_THAN, LESS_EQ_THAN, GREATER_EQ_THAN
     ];
 
     const reservedKeywordTypes = [
@@ -147,6 +149,14 @@ function parse(tokens) {
                 operator = tokens[0][0];
                 tokens.shift();
                 expression = [operator, expression, parseOperand(tokens) ];
+            } else if (match(tokens, "MULTIPLY") || match(tokens, "DIVIDE")) {
+                operator = tokens[0][0];
+                tokens.shift();
+                if (Array.isArray(expression) && (expression[0] == "PLUS" || expression[0] == "MINUS")) {
+                    expression[2] = [operator, expression[2], parseOperand(tokens) ];
+                } else {
+                    expression = [operator, expression, parseOperand(tokens) ];
+                }
             } else {
                 console.log("Invalid structure found during parsing.");
                 process.exit(1);
@@ -192,7 +202,7 @@ function parse(tokens) {
 //////////////////////////////////////////////////////////////////////////////
 
 const code = `
-if (-40.0 + cat + -4) {
+if (-40.0 + 1 * 4) {
 }
 `;
 
