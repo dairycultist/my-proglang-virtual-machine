@@ -10,7 +10,7 @@ In the root folder is a project file, a scenes folder, and a resources folder.
   - What variables are in the global scope (which means that they are accessible by all scenes and persist between scene changes).
   - Helper functions accessible by all scenes (useful for, say, having a consistent pause-menu implementation across scenes).
   - The dimensions, in pixels, of your program's window (making apps that can dynamically change aspect ratios is a nightmare; the window contents just scale up/down and letterbox to keep their aspect ratio).
-- The **scenes folder** contains code files implementing scene logic and rendering (somehow, idk yet). Logic is split into completely isolated scenes, which can only transmit information to one another through the shared global scope.
+- The **scenes folder** contains code files each implementing an individual scene's logic and rendering. Scenes can only transmit information to one another through the shared global scope; when the scene changes, all variables local to that scene are discarded.
 - The **resources folder** contains all the resource files that scenes may reference; `.obj`, `.png`, `.ttf`, and `.ogg` files.
 
 ### The programming language
