@@ -1,3 +1,8 @@
+function fail(msg) {
+    console.log(msg);
+    process.exit(1);
+}
+
 function tokenize(string) {
 
     const tokenTypes = [
@@ -54,10 +59,8 @@ function tokenize(string) {
         }
 
         // didn't match any of the tokens
-        if (!match) {
-            console.log("Unrecognized token: " + string.split(/\s/, 1)[0]);
-            process.exit(1);
-        }
+        if (!match)
+            fail("Unrecognized token: " + string.split(/\s/, 1)[0]);
 
         match.shift();
 
@@ -99,8 +102,7 @@ function parse(tokens) {
             if (tokens[0][0] == pattern[i]) {
                 tokens.shift();
             } else {
-                console.log("Invalid structure found during parsing.");
-                process.exit(1);
+                fail("Invalid structure found during parsing.");
             }
         }
     };
@@ -164,17 +166,15 @@ function parse(tokens) {
                 }
                 tokens.shift();
             } else {
-                console.log("Invalid structure found during parsing.");
-                process.exit(1);
+                fail("Invalid structure found during parsing.");
             }
 
             return expression;
         };
 
-        // parsing the first part of an expression is different from the rest
         let expression = parseOperand(tokens);
 
-        // parse the rest of the expression (operator + argument pairs)
+        // parse operator + argument pairs
         while (tokens.length != 0 && tokens[0] != "PAREN_CLOSE" && tokens[0] != "COMMA") {
 
             let operator;
@@ -190,8 +190,7 @@ function parse(tokens) {
                     expression = [operator, expression, parseOperand(tokens) ];
                 }
             } else {
-                console.log("Invalid structure found during parsing.");
-                process.exit(1);
+                fail("Invalid structure found during parsing.");
             }
         }
 
@@ -209,17 +208,14 @@ function parse(tokens) {
             const statement = [];
 
             if (match(tokens, "IF", "PAREN_OPEN")) {
-
                 consume(tokens, "IF", "PAREN_OPEN");
                 statement.push("IF");
                 statement.push(parseExpression(tokens));
                 consume(tokens, "PAREN_CLOSE", "BLOCK_START");
                 statement.push(parseStatements(tokens));
                 consume(tokens, "BLOCK_END");
-
             } else {
-                console.log("Invalid structure found during parsing.");
-                process.exit(0);
+                fail("Invalid structure found during parsing.");
             }
 
             statements.push(statement);
