@@ -14,7 +14,7 @@ In the root folder is a project file, a scenes folder, and a resources folder.
 
 Simplicity, simplicity...
 
-Strong-typed, imperative
+Strong-typed, imperative, arrays resize dynamically, structs
 
 The primitive types are `int`, `float`, `sprite`, `model`, `font`, `sound`, and `string`.
 
