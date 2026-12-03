@@ -12,6 +12,7 @@ function tokenize(string) {
         [ "COMMA", /^,/ ],
         [ "EQUALS", /^==/ ],
         [ "ASSIGN", /^=/ ],
+        [ "NOT", /^!/ ],
         [ "PLUS", /^\+/ ],
         [ "MINUS", /^-/ ],
         [ "MULTIPLY", /^\*/ ],
@@ -27,7 +28,7 @@ function tokenize(string) {
         [ "TYPE_INT", /^int$/i ],
         [ "TYPE_FLOAT", /^float$/i ],
         [ "TYPE_BOOL", /^bool$/i ],
-        [ "BOOL", /^true|false$/i ],
+        [ "BOOL", /^(true|false)$/i ],
     ];
 
     const tokens = [];
@@ -69,7 +70,8 @@ function tokenize(string) {
 
                 if (reservedMatch) {
                     matchedTokenName = type[0];
-                    match = [];
+                    reservedMatch.shift();
+                    match = reservedMatch;
                     break;
                 }
             }
@@ -144,6 +146,14 @@ function parse(tokens) {
                     console.log("Invalid structure found during parsing.");
                     process.exit(1);
                 }
+            } else if (match(tokens, "NOT")) {
+                tokens.shift();
+                if (match(tokens, "BOOL") || match(tokens, "KEYWORD")) {
+                    expression = [ "NOT", tokens[0] ];
+                } else {
+                    console.log("Invalid structure found during parsing.");
+                    process.exit(1);
+                }
             } else if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "KEYWORD")) {
                 expression = tokens[0];
             } else {
@@ -154,16 +164,6 @@ function parse(tokens) {
 
             return expression;
         };
-
-        // 1 + 2 * 3
-        // 1
-        // ["+", 1, 2]
-        // ["+", 1, ["*", 2, 3]]
-
-        // 1 * 2 + 3
-        // 1
-        // ["*", 1, 2]
-        // ["+", ["*", 1, 2], 3]
 
         // parsing the first part of an expression is different from the rest
         let expression = parseOperand(tokens);
@@ -176,6 +176,8 @@ function parse(tokens) {
             if (match(tokens, "EQUALS") || match(tokens, "PLUS") || match(tokens, "MINUS") || match(tokens, "MULTIPLY") || match(tokens, "DIVIDE")) {
                 operator = tokens[0][0];
                 tokens.shift();
+                // 1 + 2 * 3  ->  1  ->  ["+", 1, 2]  ->  ["+", 1, ["*", 2, 3]]
+                // 1 * 2 + 3  ->  1  ->  ["*", 1, 2]  ->  ["+", ["*", 1, 2], 3]
                 if (Array.isArray(expression) && doesRightPrecede(expression[0], operator)) {
                     expression[2] = [operator, expression[2], parseOperand(tokens) ];
                 } else {
@@ -226,7 +228,7 @@ function parse(tokens) {
 //////////////////////////////////////////////////////////////////////////////
 
 const code = `
-if (4 == 3 + 1) {
+if (!x == false) {
 }
 `;
 
