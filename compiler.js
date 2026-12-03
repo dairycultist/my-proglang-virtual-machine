@@ -10,9 +10,11 @@ function tokenize(string) {
         [ "BLOCK_START", /^{/ ],
         [ "BLOCK_END", /^}/ ],
         [ "COMMA", /^,/ ],
+        [ "EQUALS", /^==/ ],
         [ "ASSIGN", /^=/ ],
         [ "PLUS", /^\+/ ],
         [ "MINUS", /^-/ ],
+        // AND, OR, NOT, LESS_THAN, GREATER_THAN, LESS_EQ_THAN, GREATER_EQ_THAN
     ];
 
     const reservedKeywordTypes = [
@@ -23,8 +25,7 @@ function tokenize(string) {
         [ "TYPE_INT", /^int$/i ],
         [ "TYPE_FLOAT", /^float$/i ],
         [ "TYPE_BOOL", /^bool$/i ],
-        [ "TRUE", /^true$/i ],
-        [ "FALSE", /^false$/i ],
+        [ "BOOL", /^true|false$/i ],
     ];
 
     const tokens = [];
@@ -101,12 +102,55 @@ function parse(tokens) {
 
     const parseExpression = (tokens) => {
 
-        consume(tokens, "KEYWORD");
+        // 1 + 2 * 3
+        // 1
+        // ["+", 1, 2]
+        // ["+", 1, ["*", 2, 3]]
 
-        return [];
+        // 1 * 2 + 3
+        // 1
+        // ["*", 1, 2]
+        // ["+", ["*", 1, 2], 3]
+
+        let expression;
+
+        // parsing the first part of an expression is different from the rest
+        // TODO remember unary operators
+        if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "KEYWORD")) {
+            expression = tokens[0];
+        } else {
+            console.log("Invalid structure found during parsing.");
+            process.exit(1);
+        }
+        tokens.shift();
+
+        // parse the rest of the expression (operator + argument pairs)
+        while (tokens.length != 0 && tokens[0] != "PAREN_CLOSE" && tokens[0] != "COMMA") {
+
+            let operator;
+
+            if (match(tokens, "PLUS") || match(tokens, "MINUS")) {
+                operator = tokens[0][0];
+                tokens.shift();
+                if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "KEYWORD")) {
+                    expression = [operator, expression, tokens[0] ];
+                    tokens.shift();
+                } else {
+                    console.log("Invalid structure found during parsing.");
+                    process.exit(1);
+                }
+            } else {
+                console.log("Invalid structure found during parsing.");
+                process.exit(1);
+            }
+        }
+
+        return expression;
     };
 
     const parseStatements = (tokens) => {
+
+        // note to self: the parsing of function arguments is gonna involve a loop checking whether we've reached a COMMA or a PAREN_CLOSE
 
         const statements = [];
 
@@ -119,8 +163,7 @@ function parse(tokens) {
                 consume(tokens, "IF", "PAREN_OPEN");
                 statement.push("IF");
                 statement.push(parseExpression(tokens));
-                consume(tokens, "PAREN_CLOSE");
-                consume(tokens, "BLOCK_START");
+                consume(tokens, "PAREN_CLOSE", "BLOCK_START");
                 statement.push(parseStatements(tokens));
                 consume(tokens, "BLOCK_END");
 
@@ -141,10 +184,10 @@ function parse(tokens) {
 //////////////////////////////////////////////////////////////////////////////
 
 const code = `
-if (cat) {
+if (40.0 + cat) {
 }
 `;
 
 const tree = parse(tokenize(code));
 
-console.log(tree);
+console.log(JSON.stringify(tree, null, "  "));
