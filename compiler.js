@@ -148,18 +148,25 @@ function parse(tokens) {
                 expression = [ "NOT" ];
             }
             
-            // TODO detect PAREN_OPEN
-            if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "KEYWORD")) {
+            if (match(tokens, "PAREN_OPEN")) {
+                tokens.shift();
+                if (Array.isArray(expression)) {
+                    expression.push(parseExpression(tokens));
+                } else {
+                    expression = parseExpression(tokens);
+                }
+                consume(tokens, "PAREN_CLOSE");
+            } else if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "KEYWORD")) {
                 if (Array.isArray(expression)) {
                     expression.push(tokens[0]);
                 } else {
                     expression = tokens[0];
                 }
+                tokens.shift();
             } else {
                 console.log("Invalid structure found during parsing.");
                 process.exit(1);
             }
-            tokens.shift();
 
             return expression;
         };
@@ -227,7 +234,7 @@ function parse(tokens) {
 //////////////////////////////////////////////////////////////////////////////
 
 const code = `
-if (!x != false) {
+if (!x != -(false + 2)) {
 }
 `;
 
