@@ -6,9 +6,9 @@ The compiler will take in code (written in my own programming language) and reso
 
 In the root folder is a project file, a scenes folder, and a resources folder.
 
-- The **project file** defines what variables are in the global scope, which means that they are accessible by all scenes and persist between scene changes.
+- The **project file** defines what variables are in the global scope, which means that they are accessible by all scenes and persist between scene changes. It also declares the dimensions, in pixels, of your program's window (making apps that can dynamically change aspect ratios is a nightmare; the window contents just scale up/down and letterbox to keep their aspect ratio).
 - The **scenes folder** contains code files implementing scene logic and rendering (somehow, idk yet). Logic is split into completely isolated scenes, which can only transmit information to one another through the shared global scope.
-- The **resources folder** contains all the resource files that scenes may reference; mainly `.obj` and `.png` files.
+- The **resources folder** contains all the resource files that scenes may reference; mainly `.obj` and `.png` files, but also `.ttf`.
 
 ### The programming language
 
@@ -16,4 +16,11 @@ Simplicity, simplicity...
 
 Strong-typed, imperative
 
-Types include `int`, `float`, `sprite`, `model`, and `string`.
+Types include `int`, `float`, `sprite`, `model`, `font`, and `string`.
+
+There are three functions for drawing (with a bunch of overloads I'd guess for more fine-grained drawing, like scaling a sprite):
+- `draw_sprite(sprite s, float x, float y)`
+- `draw_model(model m, float x, float y, float z)`
+  - Depends on `set_camera(float x, float y, float z, float a_x, float a_y, float a_z)`
+- `draw_string(string s, float size, float x, float y)`
+  - Depends on `set_font(font f)`
