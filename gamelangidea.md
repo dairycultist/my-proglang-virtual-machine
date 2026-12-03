@@ -19,7 +19,7 @@ Simplicity, simplicity...
 
 Strong-typed, imperative, arrays resize dynamically, structs
 
-The primitive types are `int`, `float`, `sprite`, `model`, `font`, `sound`, and `string`.
+The primitive types are `int`, `float`, `bool`, `sprite`, `model`, `font`, `sound`, and `string`. Values that aren't of type `bool` cannot be truthy/falsey.
 
 There are three functions for drawing (with a bunch of overloads I'd guess for more fine-grained drawing, like rotating, scaling, or even setting the blend mode of a sprite):
 - `draw_sprite(sprite s, float x, float y)`
