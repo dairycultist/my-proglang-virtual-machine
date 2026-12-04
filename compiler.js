@@ -7,6 +7,7 @@ function tokenize(string) {
 
     const tokenTypes = [
         [ "KEYWORD", /^([a-zA-Z][0-9a-zA-Z_]*|_[0-9a-zA-Z_]*[a-zA-Z][0-9a-zA-Z_]*)/ ], // must not start with a number, must contain a letter, and can only have alphanumeric + underscore
+        [ "STRING", /^"(.*?[^\\]|)"/ ],
         [ "FLOAT", /^([0-9]+\.[0-9]+)/ ],
         [ "INT", /^([0-9]+)/ ], // doesn't include negative; - is both a binary and unary operator
         [ "PAREN_OPEN", /^\(/ ],
@@ -34,7 +35,7 @@ function tokenize(string) {
         [ "ELIF", /^elif$/i ],
         [ "ELSE", /^else$/i ],
         [ "FUNCTION", /^fn$/i ],
-        [ "TYPE", /^(int|float|bool)$/i ],
+        [ "PRIMITIVE", /^(int|float|bool|sprite|model|font|sound|string)$/i ],
         [ "BOOL", /^(true|false)$/i ],
         [ "AND", /^and$/i ],
         [ "OR", /^or$/i ],
@@ -174,7 +175,7 @@ function parse(tokens) {
                 }
                 consume(tokens, "PAREN_CLOSE");
 
-            } else if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "KEYWORD")) {
+            } else if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "STRING") || match(tokens, "KEYWORD")) {
 
                 if (Array.isArray(expression)) {
                     expression.push(tokens[0]);
@@ -270,7 +271,7 @@ function parse(tokens) {
                     consume(tokens, "BLOCK_END");
                 }
 
-            } else if (match(tokens, "TYPE", "KEYWORD", "ASSIGN") || match(tokens, "KEYWORD", "KEYWORD", "ASSIGN") || match(tokens, "KEYWORD", "ASSIGN")) {
+            } else if (match(tokens, "PRIMITIVE", "KEYWORD", "ASSIGN") || match(tokens, "KEYWORD", "KEYWORD", "ASSIGN") || match(tokens, "KEYWORD", "ASSIGN")) {
 
                 if (!match(tokens, "KEYWORD", "ASSIGN")) {
                     statements.push([ "DECLARE", tokens[0][1], tokens[1][1] ]);
@@ -301,9 +302,9 @@ function parse(tokens) {
 
 const code = `
 if (!(true and x != 3) or false) {
-    int x = 10;
+    string x = 10;
 
-    x = 20;
+    x = "the monkey said \\"I want a banana\\"" + "hi";
 }
 `;
 
