@@ -34,9 +34,7 @@ function tokenize(string) {
         [ "ELIF", /^elif$/i ],
         [ "ELSE", /^else$/i ],
         [ "FUNCTION", /^fn$/i ],
-        [ "TYPE_INT", /^int$/i ],
-        [ "TYPE_FLOAT", /^float$/i ],
-        [ "TYPE_BOOL", /^bool$/i ],
+        [ "TYPE", /^(int|float|bool)$/i ],
         [ "BOOL", /^(true|false)$/i ],
         [ "AND", /^and$/i ],
         [ "OR", /^or$/i ],
@@ -164,6 +162,7 @@ function parse(tokens) {
             }
             
             // the meat and potatoes
+            // TODO add function calls (note to self: the parsing of function arguments is gonna involve a loop checking whether we've reached a COMMA or a PAREN_CLOSE)
             if (match(tokens, "PAREN_OPEN")) {
 
                 // wrap in unary [ "PAREN", [...] ] to prevent the next operator from trying to take precedence over our contents
@@ -194,7 +193,7 @@ function parse(tokens) {
         let expression = parseOperand(tokens, []);
 
         // parse operator + argument pairs
-        while (tokens.length != 0 && tokens[0] != "PAREN_CLOSE" && tokens[0] != "COMMA") {
+        while (tokens.length != 0 && tokens[0] != "PAREN_CLOSE" && tokens[0] != "COMMA" && tokens[0] != "STMT_END") {
 
             let operator;
 
@@ -235,8 +234,6 @@ function parse(tokens) {
 
     const parseStatements = (tokens) => {
 
-        // note to self: the parsing of function arguments is gonna involve a loop checking whether we've reached a COMMA or a PAREN_CLOSE
-
         const statements = [];
 
         while (tokens.length != 0 && tokens[0] != "BLOCK_END") {
@@ -273,6 +270,18 @@ function parse(tokens) {
                     consume(tokens, "BLOCK_END");
                 }
 
+            } else if (match(tokens, "TYPE", "KEYWORD", "ASSIGN") || match(tokens, "KEYWORD", "KEYWORD", "ASSIGN")) {
+
+                statements.push([ "DECLARE", tokens[0][1], tokens[1][1] ]);
+
+                statement.push("ASSIGN");
+                statement.push(tokens[1][1]);
+                tokens.shift();
+                tokens.shift();
+                tokens.shift();
+                statement.push(parseExpression(tokens));
+                consume(tokens, "STMT_END");
+
             } else {
                 fail("Invalid structure found during parsing.");
             }
@@ -289,7 +298,8 @@ function parse(tokens) {
 //////////////////////////////////////////////////////////////////////////////
 
 const code = `
-if (y == (5 * 5) + 10) {
+if (!(true and x != 3) or false) {
+    int x = 10;
 }
 `;
 
