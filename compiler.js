@@ -16,6 +16,10 @@ function tokenize(string) {
         [ "BLOCK_END", /^}/ ],
         [ "COMMA", /^,/ ],
         [ "EQUALS", /^==/ ],
+        [ "LESS_EQ_THAN", /^<=/ ],
+        [ "GREATER_EQ_THAN", /^>=/ ],
+        [ "LESS_THAN", /^</ ],
+        [ "GREATER_THAN", /^>/ ],
         [ "NOT_EQUALS", /^!=/ ],
         [ "ASSIGN", /^=/ ],
         [ "NOT", /^!/ ],
@@ -23,7 +27,6 @@ function tokenize(string) {
         [ "MINUS", /^-/ ],
         [ "MULTIPLY", /^\*/ ],
         [ "DIVIDE", /^\// ],
-        // AND, OR, NOT, LESS_THAN, GREATER_THAN, LESS_EQ_THAN, GREATER_EQ_THAN
     ];
 
     const reservedKeywordTypes = [
@@ -35,6 +38,8 @@ function tokenize(string) {
         [ "TYPE_FLOAT", /^float$/i ],
         [ "TYPE_BOOL", /^bool$/i ],
         [ "BOOL", /^(true|false)$/i ],
+        [ "AND", /^and$/i ],
+        [ "OR", /^or$/i ],
     ];
 
     const tokens = [];
@@ -109,6 +114,12 @@ function parse(tokens) {
 
     const parseExpression = (tokens) => {
 
+        const allOperators = [
+            "EQUALS", "NOT_EQUALS", "LESS_THAN", "GREATER_THAN", "LESS_EQ_THAN", "GREATER_EQ_THAN",
+            "PLUS", "MINUS", "OR",
+            "MULTIPLY", "DIVIDE", "AND",
+        ];
+
         const doesRightPrecede = (leftOperator, rightOperator) => {
 
             if (leftOperator == rightOperator)
@@ -116,7 +127,9 @@ function parse(tokens) {
 
             const ranking = [
                 // lowest
-                [ "EQUALS", "NOT_EQUALS" ],
+                [ "OR" ],
+                [ "AND" ],
+                [ "EQUALS", "NOT_EQUALS", "LESS_THAN", "GREATER_THAN", "LESS_EQ_THAN", "GREATER_EQ_THAN" ],
                 [ "PLUS", "MINUS" ],
                 [ "MULTIPLY", "DIVIDE" ],
                 // highest
@@ -137,7 +150,7 @@ function parse(tokens) {
             return leftRank < rightRank;
         };
 
-        const parseOperand = (tokens) => {
+        const parseOperand = (tokens, operandIsParen) => {
 
             let expression = null;
 
@@ -150,6 +163,7 @@ function parse(tokens) {
                 expression = [ "NOT" ];
             }
             
+            // the meat and potatoes
             if (match(tokens, "PAREN_OPEN")) {
                 tokens.shift();
                 if (Array.isArray(expression)) {
@@ -158,6 +172,7 @@ function parse(tokens) {
                     expression = parseExpression(tokens);
                 }
                 consume(tokens, "PAREN_CLOSE");
+                operandIsParen[0] = true;
             } else if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "KEYWORD")) {
                 if (Array.isArray(expression)) {
                     expression.push(tokens[0]);
@@ -165,6 +180,7 @@ function parse(tokens) {
                     expression = tokens[0];
                 }
                 tokens.shift();
+                operandIsParen[0] = false;
             } else {
                 fail("Invalid structure found during parsing.");
             }
@@ -172,22 +188,40 @@ function parse(tokens) {
             return expression;
         };
 
-        let expression = parseOperand(tokens);
+        let prevOperandWasParen = [ false ];
+        let expression = parseOperand(tokens, prevOperandWasParen);
 
         // parse operator + argument pairs
         while (tokens.length != 0 && tokens[0] != "PAREN_CLOSE" && tokens[0] != "COMMA") {
 
             let operator;
 
-            if (match(tokens, "EQUALS") || match(tokens, "NOT_EQUALS") || match(tokens, "PLUS") || match(tokens, "MINUS") || match(tokens, "MULTIPLY") || match(tokens, "DIVIDE")) {
+            if (tokens[0] && allOperators.includes(tokens[0][0])) {
                 operator = tokens[0][0];
                 tokens.shift();
                 // 1 + 2 * 3  ->  1  ->  ["+", 1, 2]  ->  ["+", 1, ["*", 2, 3]]
                 // 1 * 2 + 3  ->  1  ->  ["*", 1, 2]  ->  ["+", ["*", 1, 2], 3]
-                if (Array.isArray(expression) && doesRightPrecede(expression[0], operator)) {
-                    expression[2] = [operator, expression[2], parseOperand(tokens) ];
+                if (!prevOperandWasParen[0] && allOperators.includes(expression[0])) {
+                    
+                    // get the last operator expression's second operand, then *its* second
+                    // operand, etc until the second operand isn't an operator expression
+                    let opExpressions = [ expression ];
+
+                    while (allOperators.includes(opExpressions[opExpressions.length - 1][2][0]))
+                        opExpressions.push(opExpressions[opExpressions.length - 1][2]);
+
+                    // pop off operator expressions until we reach one our (right) operator
+                    // precedes, or until we run out of operator expressions
+                    while (opExpressions.length > 0 && !doesRightPrecede(opExpressions[opExpressions.length - 1][0], operator))
+                        opExpressions.pop();
+
+                    if (opExpressions.length == 0)
+                        expression = [operator, expression, parseOperand(tokens, prevOperandWasParen) ];
+                    else
+                        opExpressions[opExpressions.length - 1][2] = [operator, opExpressions[opExpressions.length - 1][2], parseOperand(tokens, prevOperandWasParen) ];
+
                 } else {
-                    expression = [operator, expression, parseOperand(tokens) ];
+                    expression = [operator, expression, parseOperand(tokens, prevOperandWasParen) ];
                 }
             } else {
                 fail("Invalid structure found during parsing.");
@@ -236,6 +270,7 @@ function parse(tokens) {
                     substatement.push(parseStatements(tokens));
                     consume(tokens, "BLOCK_END");
                 }
+
             } else {
                 fail("Invalid structure found during parsing.");
             }
@@ -252,9 +287,7 @@ function parse(tokens) {
 //////////////////////////////////////////////////////////////////////////////
 
 const code = `
-if (x) {
-} elif (x) {
-} else {
+if ((x == 10 or y != -5.2) and 6 < 7 or 5 > 2 and x + y <= y and y >= 4 + 10 - 2 * 4 / x * 5 + 5) {
 }
 `;
 
