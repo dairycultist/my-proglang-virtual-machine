@@ -270,13 +270,15 @@ function parse(tokens) {
                     consume(tokens, "BLOCK_END");
                 }
 
-            } else if (match(tokens, "TYPE", "KEYWORD", "ASSIGN") || match(tokens, "KEYWORD", "KEYWORD", "ASSIGN")) {
+            } else if (match(tokens, "TYPE", "KEYWORD", "ASSIGN") || match(tokens, "KEYWORD", "KEYWORD", "ASSIGN") || match(tokens, "KEYWORD", "ASSIGN")) {
 
-                statements.push([ "DECLARE", tokens[0][1], tokens[1][1] ]);
+                if (!match(tokens, "KEYWORD", "ASSIGN")) {
+                    statements.push([ "DECLARE", tokens[0][1], tokens[1][1] ]);
+                    tokens.shift();
+                }
 
                 statement.push("ASSIGN");
-                statement.push(tokens[1][1]);
-                tokens.shift();
+                statement.push(tokens[0][1]);
                 tokens.shift();
                 tokens.shift();
                 statement.push(parseExpression(tokens));
@@ -300,6 +302,8 @@ function parse(tokens) {
 const code = `
 if (!(true and x != 3) or false) {
     int x = 10;
+
+    x = 20;
 }
 `;
 
