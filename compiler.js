@@ -150,7 +150,7 @@ function parse(tokens) {
             return leftRank < rightRank;
         };
 
-        const parseOperand = (tokens, operandIsParen) => {
+        const parseOperand = (tokens, expressionIsInsertable) => {
 
             let expression = null;
 
@@ -165,6 +165,7 @@ function parse(tokens) {
             
             // the meat and potatoes
             if (match(tokens, "PAREN_OPEN")) {
+
                 tokens.shift();
                 if (Array.isArray(expression)) {
                     expression.push(parseExpression(tokens));
@@ -172,15 +173,18 @@ function parse(tokens) {
                     expression = parseExpression(tokens);
                 }
                 consume(tokens, "PAREN_CLOSE");
-                operandIsParen[0] = true;
+                expressionIsInsertable[0] = false;
+
             } else if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "KEYWORD")) {
+
                 if (Array.isArray(expression)) {
                     expression.push(tokens[0]);
                 } else {
                     expression = tokens[0];
                 }
                 tokens.shift();
-                operandIsParen[0] = false;
+                expressionIsInsertable[0] = true;
+
             } else {
                 fail("Invalid structure found during parsing.");
             }
@@ -188,8 +192,8 @@ function parse(tokens) {
             return expression;
         };
 
-        let prevOperandWasParen = [ false ];
-        let expression = parseOperand(tokens, prevOperandWasParen);
+        let expression = parseOperand(tokens, []);
+        let expressionIsInsertable = [ false ]; // the first expression is never insertable; there're no operators to have precedent over!
 
         // parse operator + argument pairs
         while (tokens.length != 0 && tokens[0] != "PAREN_CLOSE" && tokens[0] != "COMMA") {
@@ -201,7 +205,7 @@ function parse(tokens) {
                 tokens.shift();
                 // 1 + 2 * 3  ->  1  ->  ["+", 1, 2]  ->  ["+", 1, ["*", 2, 3]]
                 // 1 * 2 + 3  ->  1  ->  ["*", 1, 2]  ->  ["+", ["*", 1, 2], 3]
-                if (!prevOperandWasParen[0] && allOperators.includes(expression[0])) {
+                if (expressionIsInsertable[0]) {
                     
                     // get the last operator expression's second operand, then *its* second
                     // operand, etc until the second operand isn't an operator expression
@@ -216,12 +220,12 @@ function parse(tokens) {
                         opExpressions.pop();
 
                     if (opExpressions.length == 0)
-                        expression = [operator, expression, parseOperand(tokens, prevOperandWasParen) ];
+                        expression = [operator, expression, parseOperand(tokens, expressionIsInsertable) ];
                     else
-                        opExpressions[opExpressions.length - 1][2] = [operator, opExpressions[opExpressions.length - 1][2], parseOperand(tokens, prevOperandWasParen) ];
+                        opExpressions[opExpressions.length - 1][2] = [operator, opExpressions[opExpressions.length - 1][2], parseOperand(tokens, expressionIsInsertable) ];
 
                 } else {
-                    expression = [operator, expression, parseOperand(tokens, prevOperandWasParen) ];
+                    expression = [operator, expression, parseOperand(tokens, expressionIsInsertable) ];
                 }
             } else {
                 fail("Invalid structure found during parsing.");
