@@ -1,13 +1,22 @@
+/* string: the contents of a code file
+ *
+ * Returns an array of tokens. Each token takes the format [ "TOKEN_TYPE", "optional value" ].
+ */
+
 function fail(token) {
     console.log("Unrecognized token: " + token);
     process.exit(1);
 }
 
 const tokenTypes = [
-    [ "KEYWORD", /^([a-zA-Z][0-9a-zA-Z_]*|_[0-9a-zA-Z_]*[a-zA-Z][0-9a-zA-Z_]*)/ ], // must not start with a number, must contain a letter, and can only have alphanumeric + underscore
+    // must not start with a number, must contain a letter, and can only have alphanumeric + underscore.
+    // reserved keywords are parsed into their own token type so the parser can more easily distinguish
+    // them (e.g. to prevent you using a primitive as a variable name)
+    [ "KEYWORD", /^([a-zA-Z][0-9a-zA-Z_]*|_[0-9a-zA-Z_]*[a-zA-Z][0-9a-zA-Z_]*)/ ],
     [ "STRING", /^"(.*?[^\\]|)"/ ],
+    // number values don't include negative; "-" is both a binary and unary operator
     [ "FLOAT", /^([0-9]+\.[0-9]+)/ ],
-    [ "INT", /^([0-9]+)/ ], // doesn't include negative; - is both a binary and unary operator
+    [ "INT", /^([0-9]+)/ ],
     [ "PAREN_OPEN", /^\(/ ],
     [ "PAREN_CLOSE", /^\)/ ],
     [ "STMT_END", /^;/ ],
@@ -33,9 +42,9 @@ const reservedKeywordTypes = [
     [ "ELIF", /^elif$/i ],
     [ "ELSE", /^else$/i ],
     [ "FUNCTION", /^fn$/i ],
-    // mostly just here to prevent you using a primitive as a keyword (e.g. for a variable), so we don't have to check later
-    // PRIMITIVE, VOID, and of course KEYWORD (for custom types) all become TYPE during parsing (this is also why void has a
-    // capture group, to distinguish it from the other types after its label changes)
+    // PRIMITIVE, VOID, and KEYWORD (in contexts where it would represent a custom types) all become
+    // TYPE during parsing. this is also why void has a capture group, to distinguish it from the
+    // other types after its label changes
     [ "PRIMITIVE", /^(int|float|bool|sprite|model|font|sound|string)$/i ],
     [ "VOID", /^(void)$/i ],
     [ "BOOL", /^(true|false)$/i ],
@@ -49,7 +58,7 @@ export default function tokenize(string) {
 
     while (string.length > 0) {
 
-        // not gonna include spaces in the regexes just trim every time
+        // whitespace only serves to separate tokens; regexes don't and shouldn't consider whitespace
         string = string.trim();
 
         // find which token we match with
@@ -70,9 +79,9 @@ export default function tokenize(string) {
         if (!match)
             fail(string.split(/\s/, 1)[0]);
 
+        // we don't need the match, just the capture group(s) (if any)
         match.shift();
 
-        // store the token (plus its capture groups if any)
         // if the token is a keyword, check if it matches any of our reserved keywords
         if (matchedTokenName == "KEYWORD") {
 
@@ -89,6 +98,7 @@ export default function tokenize(string) {
             }
         }
 
+        // store the token (plus its capture group(s) if any)
         tokens.push([ matchedTokenName, ...match ]);
     }
 
