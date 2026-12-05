@@ -35,8 +35,11 @@ function tokenize(string) {
         [ "ELIF", /^elif$/i ],
         [ "ELSE", /^else$/i ],
         [ "FUNCTION", /^fn$/i ],
-        [ "PRIMITIVE", /^(int|float|bool|sprite|model|font|sound|string)$/i ], // mostly just here to prevent you using a primitive as a keyword, so we don't have to check during linking
-        [ "VOID", /^void$/i ],
+        // mostly just here to prevent you using a primitive as a keyword (e.g. for a variable), so we don't have to check later
+        // PRIMITIVE, VOID, and of course KEYWORD (for custom types) all become TYPE during parsing (this is also why void has a
+        // capture group, to distinguish it from the other types after its label changes)
+        [ "PRIMITIVE", /^(int|float|bool|sprite|model|font|sound|string)$/i ],
+        [ "VOID", /^(void)$/i ],
         [ "BOOL", /^(true|false)$/i ],
         [ "AND", /^and$/i ],
         [ "OR", /^or$/i ],
@@ -249,8 +252,7 @@ function parse(tokens) {
 
                 if (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD") || match(tokens, "VOID", "KEYWORD")) {
 
-                    if (match(tokens, "KEYWORD"))
-                        tokens[0][0] = "TYPE";
+                    tokens[0][0] = "TYPE";
 
                     statement.push(tokens[1]);
                     statement.push(tokens[0]);
@@ -259,8 +261,7 @@ function parse(tokens) {
                     let parameters = [];
                     while (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD")) {
 
-                        if (match(tokens, "KEYWORD"))
-                            tokens[0][0] = "TYPE";
+                        tokens[0][0] = "TYPE";
 
                         parameters.push([ tokens[0], tokens[1] ]);
                         consume(tokens, tokens[0][0], "KEYWORD");
@@ -310,8 +311,7 @@ function parse(tokens) {
             } else if (match(tokens, "PRIMITIVE", "KEYWORD", "ASSIGN") || match(tokens, "KEYWORD", "KEYWORD", "ASSIGN") || match(tokens, "KEYWORD", "ASSIGN")) {
 
                 if (!match(tokens, "KEYWORD", "ASSIGN")) {
-                    if (match(tokens, "KEYWORD"))
-                        tokens[0][0] = "TYPE";
+                    tokens[0][0] = "TYPE";
                     statements.push([ "DECLARE", tokens[0], tokens[1] ]);
                     tokens.shift();
                 }
