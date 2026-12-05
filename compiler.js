@@ -35,7 +35,7 @@ function tokenize(string) {
         [ "ELIF", /^elif$/i ],
         [ "ELSE", /^else$/i ],
         [ "FUNCTION", /^fn$/i ],
-        [ "PRIMITIVE", /^(int|float|bool|sprite|model|font|sound|string)$/i ],
+        [ "PRIMITIVE", /^(int|float|bool|sprite|model|font|sound|string)$/i ], // mostly just here to prevent you using a primitive as a keyword, so we don't have to check during linking
         [ "VOID", /^void$/i ],
         [ "BOOL", /^(true|false)$/i ],
         [ "AND", /^and$/i ],
@@ -247,15 +247,21 @@ function parse(tokens) {
                 consume(tokens, "FUNCTION");
                 statement.push("FUNCTION");
 
-                if (match(tokens, "PRIMITIVE") || match(tokens, "KEYWORD") || match(tokens, "VOID")) {
+                if (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD") || match(tokens, "VOID", "KEYWORD")) {
+
+                    if (match(tokens, "KEYWORD"))
+                        tokens[0][0] = "TYPE";
 
                     statement.push(tokens[1]);
                     statement.push(tokens[0]);
-                    tokens.shift();
-                    consume(tokens, "KEYWORD", "PAREN_OPEN");
+                    consume(tokens, tokens[0][0], "KEYWORD", "PAREN_OPEN");
 
                     let parameters = [];
                     while (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD")) {
+
+                        if (match(tokens, "KEYWORD"))
+                            tokens[0][0] = "TYPE";
+
                         parameters.push([ tokens[0], tokens[1] ]);
                         consume(tokens, tokens[0][0], "KEYWORD");
                         if (match(tokens, "COMMA"))
@@ -304,6 +310,8 @@ function parse(tokens) {
             } else if (match(tokens, "PRIMITIVE", "KEYWORD", "ASSIGN") || match(tokens, "KEYWORD", "KEYWORD", "ASSIGN") || match(tokens, "KEYWORD", "ASSIGN")) {
 
                 if (!match(tokens, "KEYWORD", "ASSIGN")) {
+                    if (match(tokens, "KEYWORD"))
+                        tokens[0][0] = "TYPE";
                     statements.push([ "DECLARE", tokens[0], tokens[1] ]);
                     tokens.shift();
                 }
@@ -346,10 +354,10 @@ function typecheck(tree) {
 // built-in functions are prefixed with _
 
 const code = `
-fn void _process(float delta, int cat) {
+fn void _process(johntype delta) {
 
     if (!(true and x != 3) or false) {
-        string x = 10;
+        robot x = 10;
 
         x = "the monkey said \\"I want a banana\\"" + "hi";
     }
