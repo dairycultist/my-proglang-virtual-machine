@@ -254,8 +254,8 @@ function parse(tokens) {
 
                     tokens[0][0] = "TYPE";
 
-                    statement.push(tokens[1]);
                     statement.push(tokens[0]);
+                    statement.push(tokens[1]);
                     consume(tokens, tokens[0][0], "KEYWORD", "PAREN_OPEN");
 
                     let parameters = [];
@@ -349,6 +349,7 @@ function parse(tokens) {
 
 // splits the tree into an array of functions, and one of global variables
 // then checks that every type/function/variable keyword used has been declared and is locally accessible
+// (remember that built-ins need to be considered too)
 function link(tree) {
 
     const functions = [];
@@ -359,19 +360,62 @@ function link(tree) {
         if (global[0] == "FUNCTION") {
             functions.push(global);
         } else if (global[0] == "DECLARE") {
-            functions.push(global);
+            globalVars.push(global);
         } else {
             fail("Illegal structure found in global scope during linking.");
         }
     }
 
-    return { functions, globalVars };
+    return [ functions, globalVars ];
 }
 
 // doesn't actually modify the tree, just fails if strong typing isn't obeyed (assignment, expression evaluation,
 // function parameters, etc)
-function typecheck(tree) {
+function typecheck(functions, globalVars) {
 
+    return [ functions, globalVars ];
+}
+
+function transpile(functions, globalVars) {
+
+    // honestly making each scene an object whose "methods" take itself as an argument is not a bad idea...
+    // compiled into an enum which has a generic "Scene" type containing the _init and _process method prototypes
+
+    let lines = [ "#include <stdio.h>", "" ];
+
+    for (const v of globalVars) {
+        lines.push("static " + v[1][1] + " " + v[2][1] + ";");
+    }
+
+    for (const f of functions) {
+
+        lines.push("");
+
+        lines.push("static " + f[1][1] + " " + f[2][1] + "(" + (() => {
+
+            let parameters = [];
+
+            for (const parameter of f[3]) {
+                parameters.push(parameter[0][1] + " " + parameter[1][1]);
+            }
+
+            return parameters.join(", ");
+        })() + ") {");
+
+        for (const statement of f[4]) {
+            lines.push("hi");
+        }
+
+        lines.push("}");
+    }
+    
+    return lines.join("\n"); `
+    #include <stdio.h>
+
+    int main() {
+        printf("cat\\n");
+    }
+    `;
 }
 
 //////////////////////////////////////////////////////////////////////////////
@@ -380,30 +424,22 @@ function typecheck(tree) {
 // built-in functions are prefixed with _
 
 const code = `
-Apple apple;
+int five;
 
-fn void _process(float delta) {
+fn void _process(float delta, John john) {
 
     if (!(true and x != 3) or false) {
         robot x = 10;
 
         x = "the monkey said \\"I want a banana\\"" + "hi";
     }
-}
 
-fn void helper(John john) {
-    john = "bunny";
+    five = 5;
 }
 `;
 
-const tree = link(parse(tokenize(code)));
+const cCode = transpile(...typecheck(...link(parse(tokenize(code)))));
 
-console.log(JSON.stringify(tree, null, "  "));
+console.log(cCode);
 
-`
-#include <stdio.h>
-
-int main() {
-    printf("cat\n");
-}
-`
+// JSON.stringify(tree, null, "  ")
