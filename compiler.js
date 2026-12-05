@@ -308,13 +308,24 @@ function parse(tokens) {
                     consume(tokens, "BLOCK_END");
                 }
 
-            } else if (match(tokens, "PRIMITIVE", "KEYWORD", "ASSIGN") || match(tokens, "KEYWORD", "KEYWORD", "ASSIGN") || match(tokens, "KEYWORD", "ASSIGN")) {
+            } else if (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD")) {
 
-                if (!match(tokens, "KEYWORD", "ASSIGN")) {
-                    tokens[0][0] = "TYPE";
-                    statements.push([ "DECLARE", tokens[0], tokens[1] ]);
-                    tokens.shift();
+                tokens[0][0] = "TYPE";
+                statement.push("DECLARE");
+                statement.push(tokens[0]);
+                statement.push(tokens[1]);
+                consume(tokens, "TYPE");
+
+                if (match(tokens, "KEYWORD", "STMT_END")) {
+                    consume(tokens, "KEYWORD", "STMT_END");
+                } else if (match(tokens), "KEYWORD", "ASSIGN") {
+                    // a bit of a hack to let the assignment handler consume our assignment for us;
+                    // if this isn't a declaration by itself, we leave the keyword in the tokens array
+                } else {
+                    fail("Invalid structure found during parsing.");
                 }
+
+            } else if (match(tokens, "KEYWORD", "ASSIGN")) {
 
                 statement.push("ASSIGN");
                 statement.push(tokens[0][1]);
@@ -340,6 +351,21 @@ function parse(tokens) {
 // then checks that every type/function/variable keyword used has been declared and is locally accessible
 function link(tree) {
 
+    const functions = [];
+    const globalVars = [];
+
+    for (const global of tree) {
+
+        if (global[0] == "FUNCTION") {
+            functions.push(global);
+        } else if (global[0] == "DECLARE") {
+            functions.push(global);
+        } else {
+            fail("Illegal structure found in global scope during linking.");
+        }
+    }
+
+    return { functions, globalVars };
 }
 
 // doesn't actually modify the tree, just fails if strong typing isn't obeyed (assignment, expression evaluation,
@@ -354,7 +380,9 @@ function typecheck(tree) {
 // built-in functions are prefixed with _
 
 const code = `
-fn void _process(johntype delta) {
+Apple apple;
+
+fn void _process(float delta) {
 
     if (!(true and x != 3) or false) {
         robot x = 10;
@@ -362,9 +390,13 @@ fn void _process(johntype delta) {
         x = "the monkey said \\"I want a banana\\"" + "hi";
     }
 }
+
+fn void helper(John john) {
+    john = "bunny";
+}
 `;
 
-const tree = parse(tokenize(code));
+const tree = link(parse(tokenize(code)));
 
 console.log(JSON.stringify(tree, null, "  "));
 
