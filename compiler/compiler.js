@@ -27,6 +27,21 @@ fn void _process(float delta, John john) {
 
     five = 5;
 }
+`, `
+@Joe
+
+int five;
+
+fn void _process(float delta, John john) {
+
+    if (!(true and x != 3) or false) {
+        robot x = 10;
+
+        x = "the monkey said \\"I want a banana\\"" + "hi";
+    }
+
+    five = 5;
+}
 `];
 
 const trees = {};
@@ -50,7 +65,7 @@ for (const code of codes) {
     }
 }
 
-console.log("Dim: " + width + ", " + height);
+console.log("Dim: " + width + ", " + height + "\n");
 console.log(transpile(...typecheck(...link(trees))));
 
 // console.log(JSON.stringify(trees, null, "  "));

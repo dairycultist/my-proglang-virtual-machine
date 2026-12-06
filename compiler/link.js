@@ -1,32 +1,46 @@
 /* link(...)
- * trees: An object of ID-AST pairs, where each ID and its AST is returned by parse(...)[1] and parse(...)[0], respectively.
+ * trees: An object of ID-AST pairs, where each ID and its AST is returned
+ * by parse(...)[1] and parse(...)[0], respectively.
  * 
- * Checks that every type/function/variable keyword used has been declared and is locally accessible
- * (remember that built-ins need to be considered declared too).
+ * Checks that every type/function/variable keyword used has been declared
+ * and is locally accessible (remember that built-ins need to be considered
+ * declared too).
+ * 
+ * Also ensures each keyword is unique between files by prefixing them (and
+ * all instances where they occur) with that file's ID.
  * 
  * Returns an array containing:
  * [0] An array of functions between all the trees.
  * [1] An array of global variables between all the trees.
  */
 
-function fail() {
-    console.log("Illegal structure found in global scope during linking.");
+function fail(msg) {
+    console.log(msg);
     process.exit(1);
 }
 
 export default function link(trees) {
 
+    if (!Object.hasOwn(trees, "Shared"))
+        fail("No code file has been labeled with ID \"Shared\".");
+
+    // TODO validate and rekeyword
+
+    // now that we've validated that linking is obeyed, return the things
     const functions = [];
     const globalVars = [];
 
-    for (const global of trees["Shared"]) {
+    for (const id of Object.keys(trees)) {
 
-        if (global[0] == "FUNCTION") {
-            functions.push(global);
-        } else if (global[0] == "DECLARE") {
-            globalVars.push(global);
-        } else {
-            fail();
+        for (const global of trees[id]) {
+
+            if (global[0] == "FUNCTION") {
+                functions.push(global);
+            } else if (global[0] == "DECLARE") {
+                globalVars.push(global);
+            } else {
+                fail("Illegal structure found in global scope during linking.");
+            }
         }
     }
 
