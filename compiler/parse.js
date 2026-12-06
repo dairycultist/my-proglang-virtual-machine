@@ -271,6 +271,7 @@ export default function parse(tokens) {
     if (match(tokens, "KEYWORD"))
         id = tokens[0][1];
     consume(tokens, "KEYWORD");
+
     if (id == "Shared") {
         consume(tokens, "PAREN_OPEN");
         if (match(tokens, "INT"))
@@ -281,7 +282,6 @@ export default function parse(tokens) {
         consume(tokens, "INT", "PAREN_CLOSE");
     }
 
-    // @Shared(20, 50)
-
+    // then parse the actual code
     return [ parseStatements(tokens), id, width, height ];
 }
