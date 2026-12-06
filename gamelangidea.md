@@ -12,7 +12,7 @@ Within its respective folder, a file can be nested in folders arbitrarily. This 
 
 ### The programming language
 
-All scene files must define, at minimum, an `_init()` function (for initializing global variables) and a `_process(float delta)` function (for handling logic and rendering). The shared file only needs to define a `_init()` file, within which it must call `_change_scene(string scene_id)` before returning (or else the program will exit immediately).
+All scene files must define, at minimum, an `_init()` function (for initializing global variables) and a `_process(float delta)` function (for handling logic and rendering). The shared file only needs to define a `_start()` function (the entrypoint of your program; it is only called once at program start), within which it must call `_change_scene(string scene_id)` before returning (or else the program will exit immediately).
 
 Scenes can only transmit information to one another through the shared global scope; when the scene changes, all variables local to that scene are discarded. The global variables within a scene file are only accessible within that scene file and are deinitialized when that scene is unloaded.
 
