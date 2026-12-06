@@ -54,6 +54,8 @@ const reservedKeywordTypes = [
     [ "OR", /^or$/i ],
 ];
 
+////////////////////////////////////////////////////////////////////////////////////////////////////
+
 export default function tokenize(string) {
 
     const tokens = [];

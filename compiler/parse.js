@@ -13,11 +13,135 @@ function fail() {
     process.exit(1);
 }
 
+const statementTypes = [
+    [
+        [ "FUNCTION" ], (statement, tokens) => {
+
+            consume(tokens, "FUNCTION");
+            statement.push("FUNCTION");
+
+            if (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD") || match(tokens, "VOID", "KEYWORD")) {
+
+                tokens[0][0] = "TYPE";
+
+                statement.push(tokens[0]);
+                statement.push(tokens[1]);
+                consume(tokens, tokens[0][0], "KEYWORD", "PAREN_OPEN");
+
+                let parameters = [];
+                while (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD")) {
+
+                    tokens[0][0] = "TYPE";
+
+                    parameters.push([ tokens[0], tokens[1] ]);
+                    consume(tokens, tokens[0][0], "KEYWORD");
+                    if (match(tokens, "COMMA"))
+                        consume(tokens, "COMMA");
+                }
+                statement.push(parameters);
+
+                consume(tokens, "PAREN_CLOSE", "BLOCK_START");
+                statement.push(parseStatements(tokens));
+                consume(tokens, "BLOCK_END");
+
+            } else {
+                fail();
+            }
+        }
+    ],
+    [
+        [ "IF" ], (statement, tokens) => {
+
+            consume(tokens, "IF", "PAREN_OPEN");
+            statement.push("IF");
+            statement.push(parseExpression(tokens));
+            consume(tokens, "PAREN_CLOSE", "BLOCK_START");
+            statement.push(parseStatements(tokens));
+            consume(tokens, "BLOCK_END");
+
+            let substatement = statement;
+
+            while (match(tokens, "ELIF")) {
+
+                consume(tokens, "ELIF", "PAREN_OPEN");
+                substatement.push([[ "IF" ]]);
+                substatement = substatement[3][0];
+                substatement.push(parseExpression(tokens));
+                consume(tokens, "PAREN_CLOSE", "BLOCK_START");
+                substatement.push(parseStatements(tokens));
+                consume(tokens, "BLOCK_END");
+            }
+
+            if (match(tokens, "ELSE")) {
+
+                consume(tokens, "ELSE");
+                consume(tokens, "BLOCK_START");
+                substatement.push(parseStatements(tokens));
+                consume(tokens, "BLOCK_END");
+            }
+        }
+    ],
+    [
+        [ "PRIMITIVE|KEYWORD", "KEYWORD" ], (statement, tokens) => {
+
+            tokens[0][0] = "TYPE";
+            statement.push("DECLARE");
+            statement.push(tokens[0]);
+            statement.push(tokens[1]);
+            consume(tokens, "TYPE");
+
+            if (match(tokens, "KEYWORD", "STMT_END")) {
+                consume(tokens, "KEYWORD", "STMT_END");
+            } else if (match(tokens), "KEYWORD", "ASSIGN") {
+                // a bit of a hack to let the assignment handler consume our assignment for us;
+                // if this isn't a declaration by itself, we leave the keyword in the tokens array
+            } else {
+                fail();
+            }
+        }
+    ],
+    [
+        [ "KEYWORD", "ASSIGN" ], (statement, tokens) => {
+
+            statement.push("ASSIGN");
+            statement.push(tokens[0][1]);
+            tokens.shift();
+            tokens.shift();
+            statement.push(parseExpression(tokens));
+            consume(tokens, "STMT_END");
+        }
+    ],
+    [
+        [], (statement, tokens) => {
+            fail();
+        }
+    ],
+];
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+
 const match = (tokens, ...pattern) => {
+
     for (let i = 0; i < pattern.length; i++) {
-        if (!tokens[i] || tokens[i][0] != pattern[i])
+
+        if (!tokens[i])
+            return false;
+
+        const parts = pattern[i].split("|");
+        let found = false;
+
+        for (const part of parts) {
+
+            if (tokens[i][0] == part) {
+                found = true;
+                break;
+            }
+        }
+
+        if (!found)
             return false;
     }
+
     return true;
 };
 
@@ -161,97 +285,13 @@ const parseStatements = (tokens) => {
 
         const statement = [];
 
-        if (match(tokens, "FUNCTION")) {
+        for (const type of statementTypes) {
 
-            consume(tokens, "FUNCTION");
-            statement.push("FUNCTION");
+            if (match(tokens, ...type[0])) {
 
-            if (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD") || match(tokens, "VOID", "KEYWORD")) {
-
-                tokens[0][0] = "TYPE";
-
-                statement.push(tokens[0]);
-                statement.push(tokens[1]);
-                consume(tokens, tokens[0][0], "KEYWORD", "PAREN_OPEN");
-
-                let parameters = [];
-                while (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD")) {
-
-                    tokens[0][0] = "TYPE";
-
-                    parameters.push([ tokens[0], tokens[1] ]);
-                    consume(tokens, tokens[0][0], "KEYWORD");
-                    if (match(tokens, "COMMA"))
-                        consume(tokens, "COMMA");
-                }
-                statement.push(parameters);
-
-                consume(tokens, "PAREN_CLOSE", "BLOCK_START");
-                statement.push(parseStatements(tokens));
-                consume(tokens, "BLOCK_END");
-
-            } else {
-                fail();
+                type[1](statement, tokens);
+                break;
             }
-
-        } else if (match(tokens, "IF")) {
-
-            consume(tokens, "IF", "PAREN_OPEN");
-            statement.push("IF");
-            statement.push(parseExpression(tokens));
-            consume(tokens, "PAREN_CLOSE", "BLOCK_START");
-            statement.push(parseStatements(tokens));
-            consume(tokens, "BLOCK_END");
-
-            let substatement = statement;
-
-            while (match(tokens, "ELIF")) {
-
-                consume(tokens, "ELIF", "PAREN_OPEN");
-                substatement.push([[ "IF" ]]);
-                substatement = substatement[3][0];
-                substatement.push(parseExpression(tokens));
-                consume(tokens, "PAREN_CLOSE", "BLOCK_START");
-                substatement.push(parseStatements(tokens));
-                consume(tokens, "BLOCK_END");
-            }
-
-            if (match(tokens, "ELSE")) {
-
-                consume(tokens, "ELSE");
-                consume(tokens, "BLOCK_START");
-                substatement.push(parseStatements(tokens));
-                consume(tokens, "BLOCK_END");
-            }
-
-        } else if (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD")) {
-
-            tokens[0][0] = "TYPE";
-            statement.push("DECLARE");
-            statement.push(tokens[0]);
-            statement.push(tokens[1]);
-            consume(tokens, "TYPE");
-
-            if (match(tokens, "KEYWORD", "STMT_END")) {
-                consume(tokens, "KEYWORD", "STMT_END");
-            } else if (match(tokens), "KEYWORD", "ASSIGN") {
-                // a bit of a hack to let the assignment handler consume our assignment for us;
-                // if this isn't a declaration by itself, we leave the keyword in the tokens array
-            } else {
-                fail();
-            }
-
-        } else if (match(tokens, "KEYWORD", "ASSIGN")) {
-
-            statement.push("ASSIGN");
-            statement.push(tokens[0][1]);
-            tokens.shift();
-            tokens.shift();
-            statement.push(parseExpression(tokens));
-            consume(tokens, "STMT_END");
-
-        } else {
-            fail();
         }
 
         statements.push(statement);
