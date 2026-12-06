@@ -17,7 +17,7 @@ const codes = [`
 
 int five;
 
-fn void _init() {
+fn void _init(float hi) {
 
     if (!(true and x != 3) or false) {
         robot x = 10;
@@ -66,4 +66,4 @@ for (const code of codes) {
 console.log("Dim: " + width + ", " + height + "\n");
 console.log(transpile(...typecheck(...link(trees))));
 
-// console.log(JSON.stringify(trees, null, "  "));
+console.log(JSON.stringify(trees, null, "  "));

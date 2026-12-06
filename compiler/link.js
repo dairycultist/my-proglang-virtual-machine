@@ -26,6 +26,8 @@ export default function link(trees) {
     if (!Object.hasOwn(trees, "Shared"))
         fail("No code file has been labeled with ID \"Shared\".");
 
+    const types = [ [] ];
+
     // TODO validate and rekeyword
 
     // now that we've validated that linking is obeyed, return the things

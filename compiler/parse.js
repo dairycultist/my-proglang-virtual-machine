@@ -27,19 +27,14 @@ const statementTypes = [
             statement.push("FUNCTION");
 
             if (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD") || match(tokens, "VOID", "KEYWORD")) {
-
-                tokens[0][0] = "TYPE";
-
-                statement.push(tokens[0]);
-                statement.push(tokens[1]);
+                
+                statement.push({ "type": tokens[0][1], "name": tokens[1][1] });
                 consume(tokens, tokens[0][0], "KEYWORD", "PAREN_OPEN");
 
                 let parameters = [];
                 while (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD")) {
 
-                    tokens[0][0] = "TYPE";
-
-                    parameters.push([ tokens[0], tokens[1] ]);
+                    parameters.push({ "type": tokens[0][1], "name": tokens[1][1] });
                     consume(tokens, tokens[0][0], "KEYWORD");
                     if (match(tokens, "COMMA"))
                         consume(tokens, "COMMA");
@@ -90,11 +85,9 @@ const statementTypes = [
     [
         [ "PRIMITIVE|KEYWORD", "KEYWORD" ], (statement, tokens) => {
 
-            tokens[0][0] = "TYPE";
             statement.push("DECLARE");
-            statement.push(tokens[0]);
-            statement.push(tokens[1]);
-            consume(tokens, "TYPE");
+            statement.push({ type: tokens[0][1], name: tokens[1][1] });
+            consume(tokens, tokens[0][0]);
 
             if (match(tokens, "KEYWORD", "STMT_END")) {
                 consume(tokens, "KEYWORD", "STMT_END");
