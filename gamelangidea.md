@@ -4,16 +4,18 @@ The compiler will take in code (written in my own programming language) and reso
 
 ### Project structure
 
-In the root folder is a project file, a scenes folder, and a resources folder.
+In the root folder is a "shared" file, the scene files, and a resources folder.
 
-- The **project file** contains code defining:
+- The **shared file** (distinguished from scene files by its ID, `Shared`) contains code defining:
   - What variables are in the global scope (which means that they are accessible by all scenes and persist between scene changes).
   - Helper functions accessible by all scenes (useful for, say, having a consistent pause-menu implementation across scenes).
   - The dimensions, in pixels, of your program's window (making apps that can dynamically change aspect ratios is a nightmare; the window contents just scale up/down and letterbox to keep their aspect ratio).
-- The **scenes folder** contains code files each implementing an individual scene's logic and rendering. Scenes can only transmit information to one another through the shared global scope; when the scene changes, all variables local to that scene are discarded.
+- The **scene files** are code files each implementing an individual scene's logic and rendering. Scenes can only transmit information to one another through the shared global scope; when the scene changes, all variables local to that scene are discarded.
 - The **resources folder** contains all the resource files that scenes may reference; `.obj`, `.png`, `.ttf`, and `.ogg` files.
 
 ### The programming language
+
+Each code file must begin with `@` followed by that file's unique ID. This ID is used to reference that file for scene changes. If the ID is `Shared` then the file does not represent a scene, but the "shared" file as defined above.
 
 Simplicity, simplicity...
 
