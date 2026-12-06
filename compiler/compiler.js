@@ -8,6 +8,8 @@ const transpile = require("./transpile.js").default;
 // built-in functions are prefixed with "_"
 
 const code = `
+@Shared(20, 50)
+
 int five;
 
 fn void _process(float delta, John john) {
@@ -22,7 +24,7 @@ fn void _process(float delta, John john) {
 }
 `;
 
-const cCode = transpile(...typecheck(...link(parse(tokenize(code)))));
+const cCode = parse(tokenize(code)); //transpile(...typecheck(...link(parse(tokenize(code)))));
 
 console.log(cCode);
 

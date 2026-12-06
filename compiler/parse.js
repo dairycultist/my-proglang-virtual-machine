@@ -1,3 +1,13 @@
+/* parse(...)
+ * tokens: The array of tokens returned by tokenize(...).
+ *
+ * Returns an array containing:
+ * [0] An array representing the code's AST.
+ * [1] The code's ID (either its scene ID or "Shared" for the config file).
+ * [2] The screen width (only if ID = "Shared").
+ * [3] The screen height (only if ID = "Shared").
+ */
+
 function fail() {
     console.log("Invalid structure found during parsing.");
     process.exit(1);
@@ -251,5 +261,27 @@ const parseStatements = (tokens) => {
 };
 
 export default function parse(tokens) {
-    return parseStatements(tokens);
+
+    let id = "";
+    let width = undefined;
+    let height = undefined;
+
+    // first parse out the ID (and screen dimensions if this is "Shared")
+    consume(tokens, "ID_FLAG");
+    if (match(tokens, "KEYWORD"))
+        id = tokens[0][1];
+    consume(tokens, "KEYWORD");
+    if (id == "Shared") {
+        consume(tokens, "PAREN_OPEN");
+        if (match(tokens, "INT"))
+            width = parseInt(tokens[0][1]);
+        consume(tokens, "INT", "COMMA");
+        if (match(tokens, "INT"))
+            height = parseInt(tokens[0][1]);
+        consume(tokens, "INT", "PAREN_CLOSE");
+    }
+
+    // @Shared(20, 50)
+
+    return [ parseStatements(tokens), id, width, height ];
 }

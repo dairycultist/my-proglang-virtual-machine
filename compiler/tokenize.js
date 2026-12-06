@@ -1,4 +1,5 @@
-/* string: the contents of a code file
+/* tokenize(...)
+ * string: A string containing the contents of a SINGLE code file.
  *
  * Returns an array of tokens. Each token takes the format [ "TOKEN_TYPE", "optional value" ].
  */
@@ -12,6 +13,7 @@ const tokenTypes = [
     // must not start with a number, must contain a letter, and can only have alphanumeric + underscore.
     // reserved keywords are parsed into their own token type so the parser can more easily distinguish
     // them (e.g. to prevent you using a primitive as a variable name)
+    [ "ID_FLAG", /^@/ ],
     [ "KEYWORD", /^([a-zA-Z][0-9a-zA-Z_]*|_[0-9a-zA-Z_]*[a-zA-Z][0-9a-zA-Z_]*)/ ],
     [ "STRING", /^"(.*?[^\\]|)"/ ],
     // number values don't include negative; "-" is both a binary and unary operator
