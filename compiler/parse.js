@@ -23,14 +23,16 @@ const statementTypes = [
     [
         [ "FUNCTION" ], (statement, tokens) => {
 
+            statement.type = "FUNCTION";
+
             consume(tokens, "FUNCTION");
-            statement.push("FUNCTION");
 
             if (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD") || match(tokens, "VOID", "KEYWORD")) {
                 
                 const parameters = [];
 
-                statement.push({ "type": tokens[0][1], "name": tokens[1][1], "parameters": parameters, "body": null });
+                statement.declarations.push({ "type": tokens[0][1], "name": tokens[1][1], "parameters": parameters, "body": null });
+                
                 consume(tokens, tokens[0][0], "KEYWORD", "PAREN_OPEN");
 
                 while (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD")) {
@@ -42,7 +44,11 @@ const statementTypes = [
                 }
 
                 consume(tokens, "PAREN_CLOSE", "BLOCK_START");
-                statement[1].body = parseStatements(tokens);
+
+                // the statements must be included in the function declaration because top-level statements can technically only declare (everything else gets stripped away during linking)
+                statement.declarations[0].body = parseStatements(tokens);
+                statement.blocks.push(statement.declarations[0].body);
+
                 consume(tokens, "BLOCK_END");
 
             } else {
@@ -53,11 +59,12 @@ const statementTypes = [
     [
         [ "IF" ], (statement, tokens) => {
 
+            statement.type = "IF";
+
             consume(tokens, "IF", "PAREN_OPEN");
-            statement.push("IF");
-            statement.push(parseExpression(tokens));
+            statement.expressions.push(parseExpression(tokens));
             consume(tokens, "PAREN_CLOSE", "BLOCK_START");
-            statement.push(parseStatements(tokens));
+            statement.blocks.push(parseStatements(tokens));
             consume(tokens, "BLOCK_END");
 
             let substatement = statement;
@@ -65,11 +72,10 @@ const statementTypes = [
             while (match(tokens, "ELIF")) {
 
                 consume(tokens, "ELIF", "PAREN_OPEN");
-                substatement.push([[ "IF" ]]);
-                substatement = substatement[3][0];
-                substatement.push(parseExpression(tokens));
+                substatement.blocks.push({ type: "IF", declarations: [], expressions: [ parseExpression(tokens) ], blocks: [] });
+                substatement = substatement.blocks[1];
                 consume(tokens, "PAREN_CLOSE", "BLOCK_START");
-                substatement.push(parseStatements(tokens));
+                substatement.blocks.push(parseStatements(tokens));
                 consume(tokens, "BLOCK_END");
             }
 
@@ -77,7 +83,7 @@ const statementTypes = [
 
                 consume(tokens, "ELSE");
                 consume(tokens, "BLOCK_START");
-                substatement.push(parseStatements(tokens));
+                substatement.blocks.push(parseStatements(tokens));
                 consume(tokens, "BLOCK_END");
             }
         }
@@ -85,8 +91,9 @@ const statementTypes = [
     [
         [ "PRIMITIVE|KEYWORD", "KEYWORD" ], (statement, tokens) => {
 
-            statement.push("DECLARE");
-            statement.push({ type: tokens[0][1], name: tokens[1][1] });
+            statement.type = "DECLARE";
+            statement.declarations.push({ type: tokens[0][1], name: tokens[1][1] });
+
             consume(tokens, tokens[0][0]);
 
             if (match(tokens, "KEYWORD", "STMT_END")) {
@@ -102,11 +109,12 @@ const statementTypes = [
     [
         [ "KEYWORD", "ASSIGN" ], (statement, tokens) => {
 
-            statement.push("ASSIGN");
-            statement.push(tokens[0][1]);
+            statement.type = "ASSIGN";
+
+            statement.expressions.push(tokens[0][1]);
             tokens.shift();
             tokens.shift();
-            statement.push(parseExpression(tokens));
+            statement.expressions.push(parseExpression(tokens));
             consume(tokens, "STMT_END");
         }
     ],
@@ -193,42 +201,38 @@ const parseExpression = (tokens) => {
 
     const parseOperand = (tokens) => {
 
-        let expression = null;
+        let expression;
+        let unaryType = "";
 
-        // unary operator
-        if (match(tokens, "MINUS")) {
+        // detect unary operator
+        if (match(tokens, "MINUS") || match(tokens, "NOT")) {
+            unaryType = tokens[0][0];
             tokens.shift();
-            expression = [ "NEGATIVE" ];
-        } else if (match(tokens, "NOT")) {
-            tokens.shift();
-            expression = [ "NOT" ];
         }
         
         // the meat and potatoes
         // TODO add function calls (note to self: the parsing of function arguments is gonna involve a loop checking whether we've reached a COMMA or a PAREN_CLOSE)
         if (match(tokens, "PAREN_OPEN")) {
 
-            // wrap in unary [ "PAREN", [...] ] to prevent the next operator from trying to take precedence over our contents
+            // wrap in unary { type: "PAREN", arguments: [ expr ] } to prevent the next operator from trying to take precedence over our contents
             tokens.shift();
-            if (Array.isArray(expression)) {
-                expression.push([ "PAREN", parseExpression(tokens) ]);
-            } else {
-                expression = [ "PAREN", parseExpression(tokens) ];
-            }
+            expression = { type: "PAREN", arguments: [ parseExpression(tokens) ] };
             consume(tokens, "PAREN_CLOSE");
 
         } else if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "STRING") || match(tokens, "KEYWORD")) {
 
-            if (Array.isArray(expression)) {
-                expression.push(tokens[0]);
-            } else {
-                expression = tokens[0];
-            }
+            expression = { type: tokens[0][0], value: tokens[0][1] };
             tokens.shift();
 
         } else {
             fail();
         }
+
+        // wrap in previously detected unary operator
+        // we could technically strip a parentheses here since a unary
+        // operator fulfills the same role, but it doesn't really matter
+        if (unaryType)
+            expression = { type: unaryType, arguments: [ expression ] };
 
         return expression;
     };
@@ -281,7 +285,12 @@ const parseStatements = (tokens) => {
 
     while (tokens.length != 0 && tokens[0] != "BLOCK_END") {
 
-        const statement = [];
+        const statement = {
+            type: "",
+            declarations: [], // stuff like "int x" either in variable or parameter declarations
+            expressions: [],
+            blocks: [] // since a statement can have multiple blocks, like if-else. this contains arrays of statements
+        };
 
         for (const type of statementTypes) {
 

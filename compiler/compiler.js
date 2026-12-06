@@ -19,10 +19,14 @@ int five;
 
 fn void _init(float hi) {
 
-    if (!(true and x != 3) or false) {
+    if (x + y * z) {
         robot x = 10;
 
         x = "the monkey said \\"I want a banana\\"" + "hi";
+    } elif (true) {
+        
+    } else {
+        
     }
 
     five = 5;
@@ -64,6 +68,6 @@ for (const code of codes) {
 }
 
 console.log("Dim: " + width + ", " + height + "\n");
-console.log(transpile(...typecheck(...link(trees))));
+// console.log(transpile(...typecheck(...link(trees))));
 
-// console.log(JSON.stringify(trees, null, "  "));
+console.log(JSON.stringify(trees, null, "  "));
