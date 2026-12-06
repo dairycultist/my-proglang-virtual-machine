@@ -6,16 +6,18 @@ The compiler will take in code (written in my own programming language) and reso
 
 In the root folder is a "shared" file, the scene files, and a resources folder.
 
-- The **shared file** (distinguished from scene files by its ID, `Shared`) contains code defining:
+- The **shared file** contains code defining:
   - What variables are in the global scope (which means that they are accessible by all scenes and persist between scene changes).
   - Helper functions accessible by all scenes (useful for, say, having a consistent pause-menu implementation across scenes).
   - The dimensions, in pixels, of your program's window (making apps that can dynamically change aspect ratios is a nightmare; the window contents just scale up/down and letterbox to keep their aspect ratio).
-- The **scene files** are code files each implementing an individual scene's logic and rendering. Scenes can only transmit information to one another through the shared global scope; when the scene changes, all variables local to that scene are discarded.
+- The **scene files** are code files each implementing an individual scene's logic and rendering. Scenes can only transmit information to one another through the shared global scope; when the scene changes, all variables local to that scene are discarded. The global variables within a scene file are only accessible within that scene file and are deinitialized when that scene is unloaded.
 - The **resources folder** contains all the resource files that scenes may reference; `.obj`, `.png`, `.ttf`, and `.ogg` files.
 
 ### The programming language
 
-Each code file must begin with `@` followed by that file's unique ID. This ID is used to reference that file for scene changes. If the ID is `Shared` then the file does not represent a scene, but the "shared" file as defined above.
+Each code file must begin with `@` followed by that file's unique ID. This ID is used to reference that file for scene changes. If the ID is `Shared` then the file does not represent a scene, but the "shared" file as defined above, and the ID must be followed by arguments representing the screen's width and height. (e.g. `@Shared(300, 200)`).
+
+All scene files must define, at minimum, an `_init()` and `_process(float delta)` function. The shared file only needs to define a `_init()` file, within which it must call `_change_scene(string scene_id)` before returning.
 
 Simplicity, simplicity...
 
