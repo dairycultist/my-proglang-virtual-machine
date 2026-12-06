@@ -4,11 +4,6 @@
  * Returns an array of tokens. Each token takes the format [ "TOKEN_TYPE", "optional value" ].
  */
 
-function fail(token) {
-    console.log("Unrecognized token: " + token);
-    process.exit(1);
-}
-
 const tokenTypes = [
     // must not start with a number, must contain a letter, and can only have alphanumeric + underscore.
     // reserved keywords are parsed into their own token type so the parser can more easily distinguish
@@ -55,6 +50,11 @@ const reservedKeywordTypes = [
 ];
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
+
+function fail(token) {
+    console.log("Unrecognized token: " + token);
+    process.exit(1);
+}
 
 export default function tokenize(string) {
 

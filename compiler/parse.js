@@ -8,10 +8,16 @@
  * [3] The screen height (only if ID = "Shared").
  */
 
-function fail() {
-    console.log("Invalid structure found during parsing.");
-    process.exit(1);
-}
+// just binary operators
+const operatorRankings = [
+    // lowest
+    [ "OR" ],
+    [ "AND" ],
+    [ "EQUALS", "NOT_EQUALS", "LESS_THAN", "GREATER_THAN", "LESS_EQ_THAN", "GREATER_EQ_THAN" ],
+    [ "PLUS", "MINUS" ],
+    [ "MULTIPLY", "DIVIDE" ],
+    // highest
+];
 
 const statementTypes = [
     [
@@ -111,7 +117,7 @@ const statementTypes = [
             consume(tokens, "STMT_END");
         }
     ],
-    [
+    [ // if all else fails, fail!
         [], (statement, tokens) => {
             fail();
         }
@@ -120,13 +126,28 @@ const statementTypes = [
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
+function fail() {
+    console.log("Invalid structure found during parsing.");
+    process.exit(1);
+}
+
+const allOperators = (() => {
+    const construct = [];
+    for (const rank of operatorRankings)
+        for (const op of rank)
+            construct.push(op);
+    return construct;
+})();
+
 const match = (tokens, ...pattern) => {
 
     for (let i = 0; i < pattern.length; i++) {
 
+        // no token to compare
         if (!tokens[i])
             return false;
 
+        // check if token matches any value in the disjunction (e.g. "A" will match against "A|B")
         const parts = pattern[i].split("|");
         let found = false;
 
@@ -157,31 +178,15 @@ const consume = (tokens, ...pattern) => {
 
 const parseExpression = (tokens) => {
 
-    const allOperators = [
-        "EQUALS", "NOT_EQUALS", "LESS_THAN", "GREATER_THAN", "LESS_EQ_THAN", "GREATER_EQ_THAN",
-        "PLUS", "MINUS", "OR",
-        "MULTIPLY", "DIVIDE", "AND",
-    ];
-
     const doesRightPrecede = (leftOperator, rightOperator) => {
 
         if (leftOperator == rightOperator)
             return false;
 
-        const ranking = [
-            // lowest
-            [ "OR" ],
-            [ "AND" ],
-            [ "EQUALS", "NOT_EQUALS", "LESS_THAN", "GREATER_THAN", "LESS_EQ_THAN", "GREATER_EQ_THAN" ],
-            [ "PLUS", "MINUS" ],
-            [ "MULTIPLY", "DIVIDE" ],
-            // highest
-        ];
-
         let leftRank, rightRank;
 
-        for (let i = 0; i < ranking.length; i++) {
-            for (const op of ranking[i]) {
+        for (let i = 0; i < operatorRankings.length; i++) {
+            for (const op of operatorRankings[i]) {
                 if (leftOperator == op) {
                     leftRank = i;
                 } else if (rightOperator == op) {
