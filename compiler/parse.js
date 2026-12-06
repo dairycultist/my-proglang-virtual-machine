@@ -28,10 +28,11 @@ const statementTypes = [
 
             if (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD") || match(tokens, "VOID", "KEYWORD")) {
                 
-                statement.push({ "type": tokens[0][1], "name": tokens[1][1] });
+                const parameters = [];
+
+                statement.push({ "type": tokens[0][1], "name": tokens[1][1], "parameters": parameters });
                 consume(tokens, tokens[0][0], "KEYWORD", "PAREN_OPEN");
 
-                let parameters = [];
                 while (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD")) {
 
                     parameters.push({ "type": tokens[0][1], "name": tokens[1][1] });
@@ -39,7 +40,6 @@ const statementTypes = [
                     if (match(tokens, "COMMA"))
                         consume(tokens, "COMMA");
                 }
-                statement.push(parameters);
 
                 consume(tokens, "PAREN_CLOSE", "BLOCK_START");
                 statement.push(parseStatements(tokens));

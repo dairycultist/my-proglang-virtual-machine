@@ -20,12 +20,12 @@ export default function transpile(functions, globalVars) {
 
         lines.push("static " + f[1].type + " " + f[1].name + "(" + (() => {
             let parameters = [];
-            for (const parameter of f[2])
+            for (const parameter of f[1].parameters)
                 parameters.push(parameter.type + " " + parameter.name);
             return parameters.join(", ");
         })() + ") {");
 
-        for (const statement of f[3]) {
+        for (const statement of f[2]) {
             lines.push("hi");
         }
 

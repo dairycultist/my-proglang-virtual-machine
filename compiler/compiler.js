@@ -66,4 +66,4 @@ for (const code of codes) {
 console.log("Dim: " + width + ", " + height + "\n");
 console.log(transpile(...typecheck(...link(trees))));
 
-console.log(JSON.stringify(trees, null, "  "));
+// console.log(JSON.stringify(trees, null, "  "));
