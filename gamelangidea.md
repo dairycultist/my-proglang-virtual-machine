@@ -4,14 +4,17 @@ The compiler will take in code (written in my own programming language) and reso
 
 ### Project structure
 
-In the root folder is a "shared" file, the scene files, and a resources folder.
+A project must contain:
+- A `./src/` folder containing exactly one "shared" code file and one or more "scene" code files.
+- A `./res/` folder containing all the resource files that scenes may reference; `.obj`, `.png`, `.ttf`, and `.ogg` files.
+
+Within its respective folder, a file can be nested in folders arbitrarily. This has zero influence on how `src` files are loaded, but will change how `res` files are referenced in code (as it is by their path).
 
 - The **shared file** contains code defining:
   - What variables are in the global scope (which means that they are accessible by all scenes and persist between scene changes).
   - Helper functions accessible by all scenes (useful for, say, having a consistent pause-menu implementation across scenes).
   - The dimensions, in pixels, of your program's window (making apps that can dynamically change aspect ratios is a nightmare; the window contents just scale up/down and letterbox to keep their aspect ratio).
 - The **scene files** are code files each implementing an individual scene's logic and rendering. Scenes can only transmit information to one another through the shared global scope; when the scene changes, all variables local to that scene are discarded. The global variables within a scene file are only accessible within that scene file and are deinitialized when that scene is unloaded.
-- The **resources folder** contains all the resource files that scenes may reference; `.obj`, `.png`, `.ttf`, and `.ogg` files.
 
 ### The programming language
 
