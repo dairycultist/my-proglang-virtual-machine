@@ -17,7 +17,7 @@ const codes = [`
 
 int five;
 
-fn void _process(float delta, John john) {
+fn void _init() {
 
     if (!(true and x != 3) or false) {
         robot x = 10;
@@ -27,21 +27,16 @@ fn void _process(float delta, John john) {
 
     five = 5;
 }
-`, `
-@Joe
+`,
+`
+@Cat
 
-int five;
+int one;
+`,
+`
+@Cat
 
-fn void _process(float delta, John john) {
-
-    if (!(true and x != 3) or false) {
-        robot x = 10;
-
-        x = "the monkey said \\"I want a banana\\"" + "hi";
-    }
-
-    five = 5;
-}
+int two;
 `];
 
 const trees = {};
@@ -56,7 +51,10 @@ for (const code of codes) {
     if (!Object.hasOwn(trees, codeData[1])) {
         trees[codeData[1]] = codeData[0];
     } else {
-        fail("Duplicate code file ID detected.");
+        if (codeData[1] == "Shared")
+            fail("Multiple code files have the ID \"Shared\", which is not allowed.");
+
+        trees[codeData[1]] = [...trees[codeData[1]], ...codeData[0]];
     }
 
     if (codeData[1] == "Shared") {

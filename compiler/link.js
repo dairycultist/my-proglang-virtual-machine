@@ -6,8 +6,10 @@
  * and is locally accessible (remember that built-ins need to be considered
  * declared too).
  * 
- * Also ensures each keyword is unique between files by prefixing them (and
- * all instances where they occur) with that file's ID.
+ * Ensures each keyword is unique between files by prefixing them (and all
+ * instances where they occur) with that file's ID.
+ * 
+ * Ensures each tree defines, at minimum, _init() and _process(float delta).
  * 
  * Returns an array containing:
  * [0] An array of functions between all the trees.
