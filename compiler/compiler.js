@@ -50,7 +50,7 @@ for (const code of codes) {
     }
 }
 
-//transpile(...typecheck(...link(trees)));
+console.log("Dim: " + width + ", " + height);
+console.log(transpile(...typecheck(...link(trees))));
 
-console.log(width + ", " + height);
-console.log(JSON.stringify(trees, null, "  "));
+// console.log(JSON.stringify(trees, null, "  "));
