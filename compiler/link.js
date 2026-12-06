@@ -41,9 +41,9 @@ export default function link(trees) {
         for (const global of trees[id]) {
 
             if (global[0] == "FUNCTION") {
-                functions.push(global);
+                functions.push(global[1]);
             } else if (global[0] == "DECLARE") {
-                globalVars.push(global);
+                globalVars.push(global[1]);
             } else {
                 fail("Illegal structure found in global scope during linking.");
             }

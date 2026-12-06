@@ -11,21 +11,21 @@ export default function transpile(functions, globalVars) {
     let lines = [ "#include <stdio.h>", "" ];
 
     for (const v of globalVars) {
-        lines.push("static " + v[1].type + " " + v[1].name + ";");
+        lines.push("static " + v.type + " " + v.name + ";");
     }
 
     for (const f of functions) {
 
         lines.push("");
 
-        lines.push("static " + f[1].type + " " + f[1].name + "(" + (() => {
+        lines.push("static " + f.type + " " + f.name + "(" + (() => {
             let parameters = [];
-            for (const parameter of f[1].parameters)
+            for (const parameter of f.parameters)
                 parameters.push(parameter.type + " " + parameter.name);
             return parameters.join(", ");
         })() + ") {");
 
-        for (const statement of f[2]) {
+        for (const statement of f.body) {
             lines.push("hi");
         }
 

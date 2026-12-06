@@ -30,7 +30,7 @@ const statementTypes = [
                 
                 const parameters = [];
 
-                statement.push({ "type": tokens[0][1], "name": tokens[1][1], "parameters": parameters });
+                statement.push({ "type": tokens[0][1], "name": tokens[1][1], "parameters": parameters, "body": null });
                 consume(tokens, tokens[0][0], "KEYWORD", "PAREN_OPEN");
 
                 while (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD")) {
@@ -42,7 +42,7 @@ const statementTypes = [
                 }
 
                 consume(tokens, "PAREN_CLOSE", "BLOCK_START");
-                statement.push(parseStatements(tokens));
+                statement[1].body = parseStatements(tokens);
                 consume(tokens, "BLOCK_END");
 
             } else {
