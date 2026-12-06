@@ -237,7 +237,7 @@ const parseExpression = (tokens) => {
         return expression;
     };
 
-    let expression = parseOperand(tokens, []);
+    let expression = parseOperand(tokens);
 
     // parse operator + argument pairs
     while (tokens.length != 0 && tokens[0] != "PAREN_CLOSE" && tokens[0] != "COMMA" && tokens[0] != "STMT_END") {
@@ -245,32 +245,35 @@ const parseExpression = (tokens) => {
         let operator;
 
         if (tokens[0] && allOperators.includes(tokens[0][0])) {
+
             operator = tokens[0][0];
             tokens.shift();
+
             // 1 + 2 * 3  ->  1  ->  ["+", 1, 2]  ->  ["+", 1, ["*", 2, 3]]
             // 1 * 2 + 3  ->  1  ->  ["*", 1, 2]  ->  ["+", ["*", 1, 2], 3]
-            if (allOperators.includes(expression[0])) {
+            if (allOperators.includes(expression.type)) {
                 
                 // get the last operator expression's second operand, then *its* second
                 // operand, etc until the second operand isn't an operator expression
                 let opExpressions = [ expression ];
 
-                while (allOperators.includes(opExpressions[opExpressions.length - 1][2][0]))
-                    opExpressions.push(opExpressions[opExpressions.length - 1][2]);
+                while (opExpressions.arguments && allOperators.includes(opExpressions.at(-1).arguments[1].type))
+                    opExpressions.push(opExpressions.at(-1).arguments[1]);
 
                 // pop off operator expressions until we reach one our (right) operator
                 // precedes, or until we run out of operator expressions
-                while (opExpressions.length > 0 && !doesRightPrecede(opExpressions[opExpressions.length - 1][0], operator))
+                while (opExpressions.length > 0 && !doesRightPrecede(opExpressions.at(-1).type, operator))
                     opExpressions.pop();
 
                 if (opExpressions.length == 0)
-                    expression = [operator, expression, parseOperand(tokens) ];
+                    expression = { type: operator, arguments: [ expression, parseOperand(tokens) ] };
                 else
-                    opExpressions[opExpressions.length - 1][2] = [operator, opExpressions[opExpressions.length - 1][2], parseOperand(tokens) ];
+                    opExpressions.at(-1).arguments[1] = { type: operator, arguments: [ opExpressions.at(-1).arguments[1], parseOperand(tokens) ] };
 
             } else {
-                expression = [operator, expression, parseOperand(tokens) ];
+                expression = { type: operator, arguments: [ expression, parseOperand(tokens) ] };
             }
+
         } else {
             fail();
         }

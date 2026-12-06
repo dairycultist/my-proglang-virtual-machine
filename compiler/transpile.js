@@ -5,9 +5,6 @@ function fail(msg) {
 
 export default function transpile(functions, globalVars) {
 
-    // honestly making each scene an object whose "methods" take itself as an argument is not a bad idea...
-    // compiled into an enum which has a generic "Scene" type containing the _init and _process method prototypes
-
     let lines = [ "#include <stdio.h>", "" ];
 
     for (const v of globalVars) {

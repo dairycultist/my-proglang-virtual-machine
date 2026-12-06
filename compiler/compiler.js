@@ -17,7 +17,7 @@ const codes = [`
 
 int five;
 
-fn void _init(float hi) {
+fn void _start(float hi) {
 
     if (x + y * z) {
         robot x = 10;

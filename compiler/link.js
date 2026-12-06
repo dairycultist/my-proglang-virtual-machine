@@ -9,7 +9,11 @@
  * Ensures each keyword is unique between files by prefixing them (and all
  * instances where they occur) with that file's ID.
  * 
- * Ensures each tree defines, at minimum, _init() and _process(float delta).
+ * Ensures each tree defines, at minimum, _init() and _process(float delta),
+ * except Shared which must define just an _start().
+ * 
+ * Ensures there are no name collisions between functions/variables/types
+ * declared in Shared and a scene (between scenes is fine).
  * 
  * Returns an array containing:
  * [0] An array of functions between all the trees.
