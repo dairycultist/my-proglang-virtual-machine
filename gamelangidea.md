@@ -10,11 +10,11 @@ A project must contain:
 
 Within its respective folder, a file can be nested in folders arbitrarily. This has zero influence on how `src` files are loaded, but will change how `res` files are referenced in code (as it is by their path).
 
-- The **scene files** are code files each implementing an individual scene's logic and rendering. Scenes can only transmit information to one another through the shared global scope; when the scene changes, all variables local to that scene are discarded. The global variables within a scene file are only accessible within that scene file and are deinitialized when that scene is unloaded.
-
 ### The programming language
 
-All scene files must define, at minimum, an `_init()` and `_process(float delta)` function. The shared file only needs to define a `_init()` file, within which it must call `_change_scene(string scene_id)` before returning (or else the program will exit immediately).
+All scene files must define, at minimum, an `_init()` function (for initializing global variables) and a `_process(float delta)` function (for handling logic and rendering). The shared file only needs to define a `_init()` file, within which it must call `_change_scene(string scene_id)` before returning (or else the program will exit immediately).
+
+Scenes can only transmit information to one another through the shared global scope; when the scene changes, all variables local to that scene are discarded. The global variables within a scene file are only accessible within that scene file and are deinitialized when that scene is unloaded.
 
 Each code file must begin with `@` followed by an ID (e.g. `@MyScene`). If the ID is `Shared` then the file does not contain code for a scene but for purposes specified below, and the ID must be followed by arguments representing the screen's width and height. (e.g. `@Shared(300, 200)`). Otherwise, this ID is used to reference the scene (that this file is contributing code to) for scene changes. Two scene code files can share the same ID, in which case the code within them is treated as if it were part of one big file (useful for code separation/organization).
 
