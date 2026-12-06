@@ -19,7 +19,7 @@ int five;
 
 fn void _start(float hi) {
 
-    if (x + y * z) {
+    if (!(1 == x + y * z)) {
         robot x = 10;
 
         x = "the monkey said \\"I want a banana\\"" + "hi";

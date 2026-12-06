@@ -205,7 +205,7 @@ const parseExpression = (tokens) => {
         let unaryType = "";
 
         // detect unary operator
-        if (match(tokens, "MINUS") || match(tokens, "NOT")) {
+        if (match(tokens, "MINUS|NOT")) {
             unaryType = tokens[0][0];
             tokens.shift();
         }
@@ -257,7 +257,7 @@ const parseExpression = (tokens) => {
                 // operand, etc until the second operand isn't an operator expression
                 let opExpressions = [ expression ];
 
-                while (opExpressions.arguments && allOperators.includes(opExpressions.at(-1).arguments[1].type))
+                while (Object.hasOwn(opExpressions.at(-1), "arguments") && opExpressions.at(-1).arguments[1] && allOperators.includes(opExpressions.at(-1).arguments[1].type))
                     opExpressions.push(opExpressions.at(-1).arguments[1]);
 
                 // pop off operator expressions until we reach one our (right) operator
