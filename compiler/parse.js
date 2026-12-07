@@ -9,13 +9,15 @@
  */
 
 // just binary operators
+// since operators (binary AND unary) are treated the same as functions during linking,
+// we prefix them with ! to prevent non-obvious collisions with user-defined functions
 const operatorRankings = [
     // lowest
-    [ "OR" ],
-    [ "AND" ],
-    [ "EQUALS", "NOT_EQUALS", "LESS_THAN", "GREATER_THAN", "LESS_EQ_THAN", "GREATER_EQ_THAN" ],
-    [ "PLUS", "MINUS" ],
-    [ "MULTIPLY", "DIVIDE" ],
+    [ "!OR" ],
+    [ "!AND" ],
+    [ "!EQUALS", "!NOT_EQUALS", "!LESS_THAN", "!GREATER_THAN", "!LESS_EQ_THAN", "!GREATER_EQ_THAN" ],
+    [ "!PLUS", "!MINUS" ],
+    [ "!MULTIPLY", "!DIVIDE" ],
     // highest
 ];
 
@@ -246,34 +248,34 @@ const parseExpression = (tokens) => {
 
         let operator;
 
-        if (tokens[0] && allOperators.includes(tokens[0][0])) {
+        if (tokens[0] && allOperators.includes("!" + tokens[0][0])) {
 
             operator = tokens[0][0];
             tokens.shift();
 
             // 1 + 2 * 3  ->  1  ->  ["+", 1, 2]  ->  ["+", 1, ["*", 2, 3]]
             // 1 * 2 + 3  ->  1  ->  ["*", 1, 2]  ->  ["+", ["*", 1, 2], 3]
-            if (expression.type.startsWith("!") && allOperators.includes(expression.type.substring(1))) {
+            if (allOperators.includes(expression.type)) {
                 
                 // get the last operator expression's second operand, then *its* second
                 // operand, etc until the second operand isn't an operator expression
                 let opExpressions = [ expression ];
 
-                while (Object.hasOwn(opExpressions.at(-1), "arguments") && opExpressions.at(-1).arguments[1] && opExpressions.at(-1).arguments[1].type.startsWith("!") && allOperators.includes(opExpressions.at(-1).arguments[1].type.substring(1)))
+                while (Object.hasOwn(opExpressions.at(-1), "arguments") && opExpressions.at(-1).arguments[1] && allOperators.includes(opExpressions.at(-1).arguments[1].type))
                     opExpressions.push(opExpressions.at(-1).arguments[1]);
 
                 // pop off operator expressions until we reach one our (right) operator
                 // precedes, or until we run out of operator expressions
-                while (opExpressions.length > 0 && !doesRightPrecede(opExpressions.at(-1).type.substring(1), operator))
+                while (opExpressions.length > 0 && !doesRightPrecede(opExpressions.at(-1).type, operator))
                     opExpressions.pop();
 
                 if (opExpressions.length == 0)
-                    expression = { type: "!" + operator, arguments: [ expression, parseOperand(tokens) ] };
+                    expression = { type: operator, arguments: [ expression, parseOperand(tokens) ] };
                 else
-                    opExpressions.at(-1).arguments[1] = { type: "!" + operator, arguments: [ opExpressions.at(-1).arguments[1], parseOperand(tokens) ] };
+                    opExpressions.at(-1).arguments[1] = { type: operator, arguments: [ opExpressions.at(-1).arguments[1], parseOperand(tokens) ] };
 
             } else {
-                expression = { type: "!" + operator, arguments: [ expression, parseOperand(tokens) ] };
+                expression = { type: operator, arguments: [ expression, parseOperand(tokens) ] };
             }
 
         } else {

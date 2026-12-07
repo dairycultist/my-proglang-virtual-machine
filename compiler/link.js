@@ -97,7 +97,6 @@ export default function link(trees) {
     const typeDecs = [ "int", "float", "bool", "sprite", "model", "font", "sound", "string", "void" ];
     const functionDecs = [
         // "functionName=argumentType1:argumentType2=returnType"
-        // the "!" prefix just shows it's an operator and prevents collision with functions
         "!OR:bool:bool=bool",
         "!AND:bool:bool=bool",
         "!EQUALS:?:?=bool",
