@@ -34,6 +34,8 @@ import { fail, print } from "./util.js";
 
 function validateExprType(expression, typeDecs, functionDecs, variableDecs) {
 
+    // TODO ensure global uniqueness (for type, prototype, and name) + for prototype, include its args for overloading
+
     let type = null;
 
     // only immediates have a "value", and their type is stored in the expression itself
@@ -41,18 +43,17 @@ function validateExprType(expression, typeDecs, functionDecs, variableDecs) {
 
         type = expression.type;
 
-    // "?" represents a variable lookup
-    } else if (expression.type.startsWith("?")) {
+    // "?" represents a variable lookup (for now)
+    } else if (Object.hasOwn(expression, "type") && expression.type.startsWith("?")) {
 
         type = variableDecs[expression.type.substring(1)];
 
-    // "!" represents a function lookup (which includes built-in functions, unary and binary operators, and user-defined functions)
-    } else if (expression.type.startsWith("!")) {
+    // "prototype" means function lookup (which includes built-in functions, unary and binary operators, and user-defined functions)
+    } else if (Object.hasOwn(expression, "prototype")) {
 
-        // modify expression.type to include its argument types
-        // we also make a version with :? if all the arguments
-        // are the same in case that matches
-        let alternatePrototype = expression.type;
+        // modify expression.prototype to include its argument types
+        // we also make a version with :? if all the arguments are the same in case that matches
+        let alternatePrototype = expression.prototype;
         let consistentArgType = "";
 
         for (const argument of expression.arguments) {
@@ -65,16 +66,16 @@ function validateExprType(expression, typeDecs, functionDecs, variableDecs) {
                 consistentArgType = null;
             }
 
-            expression.type    += ":" + argType;
-            alternatePrototype += ":?";
+            expression.prototype += ":" + argType;
+            alternatePrototype   += ":?";
         }
 
         // look up to see if any functions exist with this name + argument types
         for (const prototype of functionDecs) {
 
-            if (prototype.startsWith(expression.type) || (consistentArgType && prototype.startsWith(alternatePrototype))) {
+            if (prototype.startsWith(expression.prototype) || (consistentArgType && prototype.startsWith(alternatePrototype))) {
 
-                expression.type = prototype;
+                expression.prototype = prototype;
                 type = prototype.split("=")[1];
                 if (type == "?")
                     type = consistentArgType;

@@ -21,6 +21,10 @@ const operatorRankings = [
     // highest
 ];
 
+// TODO describe the statement and expression structure in the top comment
+// expression.prototype = for functions/operators. the linker will modify this when linking to ensure global uniqueness + include its args for overloading
+// expression.type      = for literals (and variables for now; will probably change those to "name")
+
 const statementTypes = [
     [
         [ "FUNCTION" ], (statement, tokens) => {
@@ -118,7 +122,7 @@ const statementTypes = [
             tokens.shift();
             // we're making the assignment statement store an assignment expression so
             // that the typechecker will automatically process it without extra logic
-            statement.expressions.push({ type: "!ASSIGN", arguments: [ variable, parseExpression(tokens) ] });
+            statement.expressions.push({ prototype: "!ASSIGN", arguments: [ variable, parseExpression(tokens) ] });
             consume(tokens, "STMT_END");
         }
     ],
@@ -215,9 +219,9 @@ const parseExpression = (tokens) => {
         // TODO add function calls (note to self: the parsing of function arguments is gonna involve a loop checking whether we've reached a COMMA or a PAREN_CLOSE)
         if (match(tokens, "PAREN_OPEN")) {
 
-            // wrap in unary { type: "!PAREN", arguments: [ expr ] } to prevent the next operator from trying to take precedence over our contents
+            // wrap in unary { prototype: "!PAREN", arguments: [ expr ] } to prevent the next operator from trying to take precedence over our contents
             tokens.shift();
-            expression = { type: "!PAREN", arguments: [ parseExpression(tokens) ] };
+            expression = { prototype: "!PAREN", arguments: [ parseExpression(tokens) ] };
             consume(tokens, "PAREN_CLOSE");
 
         } else if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "STRING") || match(tokens, "KEYWORD")) {
@@ -236,7 +240,7 @@ const parseExpression = (tokens) => {
         // we could technically strip a parentheses here since a unary
         // operator fulfills the same role, but it doesn't really matter
         if (unaryType)
-            expression = { type: unaryType, arguments: [ expression ] };
+            expression = { prototype: unaryType, arguments: [ expression ] };
 
         return expression;
     };
@@ -255,27 +259,27 @@ const parseExpression = (tokens) => {
 
             // 1 + 2 * 3  ->  1  ->  ["+", 1, 2]  ->  ["+", 1, ["*", 2, 3]]
             // 1 * 2 + 3  ->  1  ->  ["*", 1, 2]  ->  ["+", ["*", 1, 2], 3]
-            if (allOperators.includes(expression.type)) {
+            if (allOperators.includes(expression.prototype)) {
                 
                 // get the last operator expression's second operand, then *its* second
                 // operand, etc until the second operand isn't an operator expression
                 let opExpressions = [ expression ];
 
-                while (Object.hasOwn(opExpressions.at(-1), "arguments") && opExpressions.at(-1).arguments[1] && allOperators.includes(opExpressions.at(-1).arguments[1].type))
+                while (Object.hasOwn(opExpressions.at(-1), "arguments") && opExpressions.at(-1).arguments[1] && allOperators.includes(opExpressions.at(-1).arguments[1].prototype))
                     opExpressions.push(opExpressions.at(-1).arguments[1]);
 
                 // pop off operator expressions until we reach one our (right) operator
                 // precedes, or until we run out of operator expressions
-                while (opExpressions.length > 0 && !doesRightPrecede(opExpressions.at(-1).type, operator))
+                while (opExpressions.length > 0 && !doesRightPrecede(opExpressions.at(-1).prototype, operator))
                     opExpressions.pop();
 
                 if (opExpressions.length == 0)
-                    expression = { type: operator, arguments: [ expression, parseOperand(tokens) ] };
+                    expression = { prototype: operator, arguments: [ expression, parseOperand(tokens) ] };
                 else
-                    opExpressions.at(-1).arguments[1] = { type: operator, arguments: [ opExpressions.at(-1).arguments[1], parseOperand(tokens) ] };
+                    opExpressions.at(-1).arguments[1] = { prototype: operator, arguments: [ opExpressions.at(-1).arguments[1], parseOperand(tokens) ] };
 
             } else {
-                expression = { type: operator, arguments: [ expression, parseOperand(tokens) ] };
+                expression = { prototype: operator, arguments: [ expression, parseOperand(tokens) ] };
             }
 
         } else {
