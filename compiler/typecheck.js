@@ -1,5 +1,10 @@
 import { fail, print } from "./util.js";
 
+function typeOf(expression, declarations) {
+
+    print(expression);
+}
+
 function exploreBranch(declarations, statements) {
     
     declarations = { ...declarations }; // shallow copy cuz we don't wanna mess with our following recursions
@@ -7,17 +12,21 @@ function exploreBranch(declarations, statements) {
     for (const statement of statements) {
 
         // evaluate all expressions
-        for (const expression of statement.expressions) {
-        }
+        for (const expression of statement.expressions)
+            typeOf(expression, declarations);
 
-        // store all declarations
-        for (const d of statement.declarations)
+        // store all declarations, checking for collisions
+        for (const d of statement.declarations) {
+
+            if (Object.hasOwn(declarations, d.name))
+                fail("Duplicate declaration.");
+
             declarations[d.name] = d;
+        }
 
         // explore all blocks
-        for (const block of statement.blocks) {
+        for (const block of statement.blocks)
             exploreBranch(declarations, block);
-        }
     }
 }
 

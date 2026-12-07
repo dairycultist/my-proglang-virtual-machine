@@ -111,10 +111,12 @@ const statementTypes = [
 
             statement.type = "ASSIGN";
 
-            statement.expressions.push(tokens[0][1]);
+            const variable = { "type": tokens[0][0], "value": tokens[0][1] };
             tokens.shift();
             tokens.shift();
-            statement.expressions.push(parseExpression(tokens));
+            // we're making the assignment statement store an assignment expression so
+            // that the typechecker will automatically process it without extra logic
+            statement.expressions.push({ type: "ASSIGN", arguments: [ variable, parseExpression(tokens) ] });
             consume(tokens, "STMT_END");
         }
     ],
