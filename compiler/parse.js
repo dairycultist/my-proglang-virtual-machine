@@ -11,11 +11,11 @@
 // just binary operators
 const operatorRankings = [
     // lowest
-    [ "!OR" ],
-    [ "!AND" ],
-    [ "!EQUALS", "!NOT_EQUALS", "!LESS_THAN", "!GREATER_THAN", "!LESS_EQ_THAN", "!GREATER_EQ_THAN" ],
-    [ "!PLUS", "!MINUS" ],
-    [ "!MULTIPLY", "!DIVIDE" ],
+    [ "OR" ],
+    [ "AND" ],
+    [ "EQUALS", "NOT_EQUALS", "LESS_THAN", "GREATER_THAN", "LESS_EQ_THAN", "GREATER_EQ_THAN" ],
+    [ "PLUS", "MINUS" ],
+    [ "MULTIPLY", "DIVIDE" ],
     // highest
 ];
 
@@ -23,7 +23,7 @@ const statementTypes = [
     [
         [ "FUNCTION" ], (statement, tokens) => {
 
-            statement.type = "!FUNCTION";
+            statement.type = "Function";
 
             consume(tokens, "FUNCTION");
 
@@ -31,13 +31,13 @@ const statementTypes = [
                 
                 const parameters = [];
 
-                statement.declarations.push({ "type": tokens[0][1], "value": tokens[1][1], "parameters": parameters, "body": null });
+                statement.declarations.push({ "type": tokens[0][1], "name": tokens[1][1], "parameters": parameters, "body": null });
                 
                 consume(tokens, tokens[0][0], "KEYWORD", "PAREN_OPEN");
 
                 while (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD")) {
 
-                    parameters.push({ "type": tokens[0][1], "value": tokens[1][1] });
+                    parameters.push({ "type": tokens[0][1], "name": tokens[1][1] });
                     consume(tokens, tokens[0][0], "KEYWORD");
                     if (match(tokens, "COMMA"))
                         consume(tokens, "COMMA");
@@ -59,7 +59,7 @@ const statementTypes = [
     [
         [ "IF" ], (statement, tokens) => {
 
-            statement.type = "!IF";
+            statement.type = "If";
 
             consume(tokens, "IF", "PAREN_OPEN");
             statement.expressions.push(parseExpression(tokens));
@@ -72,7 +72,7 @@ const statementTypes = [
             while (match(tokens, "ELIF")) {
 
                 consume(tokens, "ELIF", "PAREN_OPEN");
-                substatement.blocks.push([ { type: "!IF", declarations: [], expressions: [ parseExpression(tokens) ], blocks: [] } ]);
+                substatement.blocks.push([ { type: "If", declarations: [], expressions: [ parseExpression(tokens) ], blocks: [] } ]);
                 substatement = substatement.blocks[1][0];
                 consume(tokens, "PAREN_CLOSE", "BLOCK_START");
                 substatement.blocks.push(parseStatements(tokens));
@@ -91,8 +91,8 @@ const statementTypes = [
     [
         [ "PRIMITIVE|KEYWORD", "KEYWORD" ], (statement, tokens) => {
 
-            statement.type = "!DECLARE";
-            statement.declarations.push({ type: tokens[0][1], value: tokens[1][1] });
+            statement.type = "Declare";
+            statement.declarations.push({ type: tokens[0][1], name: tokens[1][1] });
 
             consume(tokens, tokens[0][0]);
 
@@ -109,9 +109,9 @@ const statementTypes = [
     [
         [ "KEYWORD", "ASSIGN" ], (statement, tokens) => {
 
-            statement.type = "!ASSIGN";
+            statement.type = "Assign";
 
-            const variable = { "type": "?", "value": tokens[0][1] };
+            const variable = { "type": "?" + tokens[0][1] };
             tokens.shift();
             tokens.shift();
             // we're making the assignment statement store an assignment expression so
@@ -220,7 +220,10 @@ const parseExpression = (tokens) => {
 
         } else if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "STRING") || match(tokens, "KEYWORD")) {
 
-            expression = { type: tokens[0][0] == "KEYWORD" ? "?" : tokens[0][0].toLowerCase(), value: tokens[0][1] };
+            if (tokens[0][0] == "KEYWORD")
+                expression = { type: "?" + tokens[0][1] };
+            else
+                expression = { type: tokens[0][0].toLowerCase(), value: tokens[0][1] };
             tokens.shift();
 
         } else {
@@ -243,34 +246,34 @@ const parseExpression = (tokens) => {
 
         let operator;
 
-        if (tokens[0] && allOperators.includes("!" + tokens[0][0])) {
+        if (tokens[0] && allOperators.includes(tokens[0][0])) {
 
-            operator = "!" + tokens[0][0];
+            operator = tokens[0][0];
             tokens.shift();
 
             // 1 + 2 * 3  ->  1  ->  ["+", 1, 2]  ->  ["+", 1, ["*", 2, 3]]
             // 1 * 2 + 3  ->  1  ->  ["*", 1, 2]  ->  ["+", ["*", 1, 2], 3]
-            if (allOperators.includes(expression.type)) {
+            if (allOperators.includes(expression.type.substring(1))) {
                 
                 // get the last operator expression's second operand, then *its* second
                 // operand, etc until the second operand isn't an operator expression
                 let opExpressions = [ expression ];
 
-                while (Object.hasOwn(opExpressions.at(-1), "arguments") && opExpressions.at(-1).arguments[1] && allOperators.includes(opExpressions.at(-1).arguments[1].type))
+                while (Object.hasOwn(opExpressions.at(-1), "arguments") && opExpressions.at(-1).arguments[1] && allOperators.includes(opExpressions.at(-1).arguments[1].type.substring(1)))
                     opExpressions.push(opExpressions.at(-1).arguments[1]);
 
                 // pop off operator expressions until we reach one our (right) operator
                 // precedes, or until we run out of operator expressions
-                while (opExpressions.length > 0 && !doesRightPrecede(opExpressions.at(-1).type, operator))
+                while (opExpressions.length > 0 && !doesRightPrecede(opExpressions.at(-1).type.substring(1), operator))
                     opExpressions.pop();
 
                 if (opExpressions.length == 0)
-                    expression = { type: operator, arguments: [ expression, parseOperand(tokens) ] };
+                    expression = { type: "!" + operator, arguments: [ expression, parseOperand(tokens) ] };
                 else
-                    opExpressions.at(-1).arguments[1] = { type: operator, arguments: [ opExpressions.at(-1).arguments[1], parseOperand(tokens) ] };
+                    opExpressions.at(-1).arguments[1] = { type: "!" + operator, arguments: [ opExpressions.at(-1).arguments[1], parseOperand(tokens) ] };
 
             } else {
-                expression = { type: operator, arguments: [ expression, parseOperand(tokens) ] };
+                expression = { type: "!" + operator, arguments: [ expression, parseOperand(tokens) ] };
             }
 
         } else {
@@ -289,7 +292,7 @@ const parseStatements = (tokens) => {
 
         const statement = {
             type: "",
-            declarations: [], // stuff like "int x" either in variable or parameter declarations
+            declarations: [], // stuff like "int x" for function, variable, and parameter declarations
             expressions: [],
             blocks: [] // since a statement can have multiple blocks, like if-else. this contains arrays of statements
         };

@@ -46,31 +46,36 @@ function getGlobalDecsOfTree(tree, funcDecs, varDecs) {
     }
 }
 
-// function typeOf(expression, declarations) {
+function typeOf(expression, declarations) {
 
-//     // either an immediate value (its program type is just its internal type lowercased, e.g. "INT" objects represent "int" primitives)
-//     // or a variable (look up its type)
-//     // TODO maybe evaluate the type of immediates through a lookup, like "!INT:int"
-//     if (Object.hasOwn(expression, "value"))
-//         return expression.type == "KEYWORD" ? declarations[expression.value].type : expression.type.toLowerCase();
+    // only immediates have a "value", and their type is stored in the expression itself
+    // TODO need to check if that type has actually been declared
+    if (Object.hasOwn(expression, "value"))
+        return expression.type;
 
-//     // evaluating operators (unary and binary)
-//     if (!Object.hasOwn(operators, expression.type))
-//         fail("Operation" + expression.type + "does not exist to be typechecked! Something is wrong with the compiler!");
+    // "?" represents a variable lookup
+    if (expression.type.startsWith("?"))
+        return declarations[expression.type.substring(1)].type;
 
-//     let overloads = operators[expression.type];
+    // everything else should start with "!" which represents a function lookup
 
-//     switch () {
+    // evaluating operators (unary and binary)
+    if (!Object.hasOwn(operators, expression.type))
+        fail("Operation" + expression.type + "does not exist to be typechecked! Something is wrong with the compiler!");
+
+    let overloads = operators[expression.type];
+
+    // switch () {
         
         
-//         if (typeOf(expression.arguments[0], declarations) != typeOf(expression.arguments[1], declarations))
-//                 fail("Operation " + expression.type + " has a wrongly typed argument!");
-//             return typeOf(expression.arguments[0], declarations);
+    //     if (typeOf(expression.arguments[0], declarations) != typeOf(expression.arguments[1], declarations))
+    //             fail("Operation " + expression.type + " has a wrongly typed argument!");
+    //         return typeOf(expression.arguments[0], declarations);
 
-//         default:
+    //     default:
             
-//     }
-// }
+    // }
+}
 
 export default function link(trees) {
 
@@ -136,10 +141,10 @@ function exploreBranch(declarations, statements) {
         // store all declarations
         for (const d of statement.declarations) {
 
-            if (Object.hasOwn(declarations, d.value)) // TODO the linker should check for collisions instead, but it's here for now
+            if (Object.hasOwn(declarations, d.name)) // TODO the linker should check for collisions instead, but it's here for now
                 fail("Duplicate declaration.");
 
-            declarations[d.value] = d;
+            declarations[d.name] = d;
         }
 
         // explore all blocks
@@ -158,10 +163,10 @@ function typecheck(functions, globalVars) {
     // declarations they aren't supposed to, aren't globally colliding with each other, and that
     // keywords in use have been declared, so we can focus on JUST typechecking
     for (const f of functions)
-        declarations[f.value] = f;
+        declarations[f.name] = f;
 
     for (const v of globalVars)
-        declarations[v.value] = v;
+        declarations[v.name] = v;
 
     // explore each function
     for (const f of functions) {
@@ -169,7 +174,7 @@ function typecheck(functions, globalVars) {
         const localDeclarations = { ...declarations };
 
         for (const parameter of f.parameters)
-            localDeclarations[parameter.value] = parameter;
+            localDeclarations[parameter.name] = parameter;
 
         exploreBranch(localDeclarations, f.body);
     }
