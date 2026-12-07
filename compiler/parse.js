@@ -11,11 +11,11 @@
 // just binary operators
 const operatorRankings = [
     // lowest
-    [ "OR" ],
-    [ "AND" ],
-    [ "EQUALS", "NOT_EQUALS", "LESS_THAN", "GREATER_THAN", "LESS_EQ_THAN", "GREATER_EQ_THAN" ],
-    [ "PLUS", "MINUS" ],
-    [ "MULTIPLY", "DIVIDE" ],
+    [ "!OR" ],
+    [ "!AND" ],
+    [ "!EQUALS", "!NOT_EQUALS", "!LESS_THAN", "!GREATER_THAN", "!LESS_EQ_THAN", "!GREATER_EQ_THAN" ],
+    [ "!PLUS", "!MINUS" ],
+    [ "!MULTIPLY", "!DIVIDE" ],
     // highest
 ];
 
@@ -23,11 +23,11 @@ const statementTypes = [
     [
         [ "FUNCTION" ], (statement, tokens) => {
 
-            statement.type = "FUNCTION";
+            statement.type = "!FUNCTION";
 
             consume(tokens, "FUNCTION");
 
-            if (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD") || match(tokens, "VOID", "KEYWORD")) {
+            if (match(tokens, "PRIMITIVE|KEYWORD|VOID", "KEYWORD")) {
                 
                 const parameters = [];
 
@@ -59,7 +59,7 @@ const statementTypes = [
     [
         [ "IF" ], (statement, tokens) => {
 
-            statement.type = "IF";
+            statement.type = "!IF";
 
             consume(tokens, "IF", "PAREN_OPEN");
             statement.expressions.push(parseExpression(tokens));
@@ -72,7 +72,7 @@ const statementTypes = [
             while (match(tokens, "ELIF")) {
 
                 consume(tokens, "ELIF", "PAREN_OPEN");
-                substatement.blocks.push([ { type: "IF", declarations: [], expressions: [ parseExpression(tokens) ], blocks: [] } ]);
+                substatement.blocks.push([ { type: "!IF", declarations: [], expressions: [ parseExpression(tokens) ], blocks: [] } ]);
                 substatement = substatement.blocks[1][0];
                 consume(tokens, "PAREN_CLOSE", "BLOCK_START");
                 substatement.blocks.push(parseStatements(tokens));
@@ -91,7 +91,7 @@ const statementTypes = [
     [
         [ "PRIMITIVE|KEYWORD", "KEYWORD" ], (statement, tokens) => {
 
-            statement.type = "DECLARE";
+            statement.type = "!DECLARE";
             statement.declarations.push({ type: tokens[0][1], value: tokens[1][1] });
 
             consume(tokens, tokens[0][0]);
@@ -109,14 +109,14 @@ const statementTypes = [
     [
         [ "KEYWORD", "ASSIGN" ], (statement, tokens) => {
 
-            statement.type = "ASSIGN";
+            statement.type = "!ASSIGN";
 
-            const variable = { "type": tokens[0][0], "value": tokens[0][1] };
+            const variable = { "type": "?", "value": tokens[0][1] };
             tokens.shift();
             tokens.shift();
             // we're making the assignment statement store an assignment expression so
             // that the typechecker will automatically process it without extra logic
-            statement.expressions.push({ type: "ASSIGN", arguments: [ variable, parseExpression(tokens) ] });
+            statement.expressions.push({ type: "!ASSIGN", arguments: [ variable, parseExpression(tokens) ] });
             consume(tokens, "STMT_END");
         }
     ],
@@ -205,7 +205,7 @@ const parseExpression = (tokens) => {
 
         // detect unary operator
         if (match(tokens, "MINUS|NOT")) {
-            unaryType = tokens[0][0] == "MINUS" ? "NEGATIVE" : "NOT";
+            unaryType = tokens[0][0] == "MINUS" ? "!NEGATIVE" : "!NOT";
             tokens.shift();
         }
         
@@ -213,14 +213,14 @@ const parseExpression = (tokens) => {
         // TODO add function calls (note to self: the parsing of function arguments is gonna involve a loop checking whether we've reached a COMMA or a PAREN_CLOSE)
         if (match(tokens, "PAREN_OPEN")) {
 
-            // wrap in unary { type: "PAREN", arguments: [ expr ] } to prevent the next operator from trying to take precedence over our contents
+            // wrap in unary { type: "!PAREN", arguments: [ expr ] } to prevent the next operator from trying to take precedence over our contents
             tokens.shift();
-            expression = { type: "PAREN", arguments: [ parseExpression(tokens) ] };
+            expression = { type: "!PAREN", arguments: [ parseExpression(tokens) ] };
             consume(tokens, "PAREN_CLOSE");
 
         } else if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "STRING") || match(tokens, "KEYWORD")) {
 
-            expression = { type: tokens[0][0], value: tokens[0][1] };
+            expression = { type: tokens[0][0] == "KEYWORD" ? "?" : tokens[0][0].toLowerCase(), value: tokens[0][1] };
             tokens.shift();
 
         } else {
@@ -243,9 +243,9 @@ const parseExpression = (tokens) => {
 
         let operator;
 
-        if (tokens[0] && allOperators.includes(tokens[0][0])) {
+        if (tokens[0] && allOperators.includes("!" + tokens[0][0])) {
 
-            operator = tokens[0][0];
+            operator = "!" + tokens[0][0];
             tokens.shift();
 
             // 1 + 2 * 3  ->  1  ->  ["+", 1, 2]  ->  ["+", 1, ["*", 2, 3]]

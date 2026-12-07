@@ -32,6 +32,46 @@
 
 import { fail, print } from "./util.js";
 
+function getGlobalDecsOfTree(tree, funcDecs, varDecs) {
+
+    for (const global of tree) {
+
+        if (global.type == "FUNCTION") {
+            funcDecs.push(...global.declarations);
+        } else if (global.type == "DECLARE") {
+            varDecs.push(...global.declarations);
+        } else {
+            fail("Illegal structure found in global scope during linking.");
+        }
+    }
+}
+
+// function typeOf(expression, declarations) {
+
+//     // either an immediate value (its program type is just its internal type lowercased, e.g. "INT" objects represent "int" primitives)
+//     // or a variable (look up its type)
+//     // TODO maybe evaluate the type of immediates through a lookup, like "!INT:int"
+//     if (Object.hasOwn(expression, "value"))
+//         return expression.type == "KEYWORD" ? declarations[expression.value].type : expression.type.toLowerCase();
+
+//     // evaluating operators (unary and binary)
+//     if (!Object.hasOwn(operators, expression.type))
+//         fail("Operation" + expression.type + "does not exist to be typechecked! Something is wrong with the compiler!");
+
+//     let overloads = operators[expression.type];
+
+//     switch () {
+        
+        
+//         if (typeOf(expression.arguments[0], declarations) != typeOf(expression.arguments[1], declarations))
+//                 fail("Operation " + expression.type + " has a wrongly typed argument!");
+//             return typeOf(expression.arguments[0], declarations);
+
+//         default:
+            
+//     }
+// }
+
 export default function link(trees) {
 
     if (!Object.hasOwn(trees, "Shared"))
@@ -41,8 +81,6 @@ export default function link(trees) {
     const functionDecs = [
         // "functionName=argumentType1:argumentType2=returnType"
         // the "!" prefix just shows it's an operator and prevents collision with functions
-        "!plus=string:string=string"
-
         "!OR=bool:bool=bool",
         "!AND=bool:bool=bool",
         "!EQUALS=?:?=bool",
@@ -64,25 +102,17 @@ export default function link(trees) {
 
     // TODO validate and rekeyword
 
-    // now that we've validated that linking is obeyed, return the things
-    const functions = [];
-    const globalVars = [];
+    // now that we've validated that linking is obeyed, we can consolidate all globals
+    // into a big array (one for functions and one for global variables) while resting
+    // assured that symbols are unique across the codebase and code isn't accessing
+    // symbols it shouldn't have access to
+    const funcDecs = [];
+    const varDecs = [];
 
-    for (const id of Object.keys(trees)) {
+    for (const id of Object.keys(trees))
+        getGlobalDecsOfTree(trees[id], funcDecs, varDecs);
 
-        for (const global of trees[id]) {
-
-            if (global.type == "FUNCTION") {
-                functions.push(...global.declarations);
-            } else if (global.type == "DECLARE") {
-                globalVars.push(...global.declarations);
-            } else {
-                fail("Illegal structure found in global scope during linking.");
-            }
-        }
-    }
-
-    return [ functions, globalVars ];
+    return [ funcDecs, varDecs ];
 }
 
 
@@ -92,31 +122,6 @@ export default function link(trees) {
 
 
 
-
-function typeOf(expression, declarations) {
-
-    // either an immediate value (its program type is just its internal type lowercased, e.g. "INT" objects represent "int" primitives)
-    // or a variable (look up its type)
-    if (Object.hasOwn(expression, "value"))
-        return expression.type == "KEYWORD" ? declarations[expression.value].type : expression.type.toLowerCase();
-
-    // evaluating operators (unary and binary)
-    if (!Object.hasOwn(operators, expression.type))
-        fail("Operation" + expression.type + "does not exist to be typechecked! Something is wrong with the compiler!");
-
-    let overloads = operators[expression.type];
-
-    switch () {
-        
-        
-        if (typeOf(expression.arguments[0], declarations) != typeOf(expression.arguments[1], declarations))
-                fail("Operation " + expression.type + " has a wrongly typed argument!");
-            return typeOf(expression.arguments[0], declarations);
-
-        default:
-            
-    }
-}
 
 function exploreBranch(declarations, statements) {
     
@@ -145,7 +150,7 @@ function exploreBranch(declarations, statements) {
 
 // doesn't actually modify the tree, just fails if strong typing isn't obeyed (assignment, expression evaluation,
 // function parameters, etc)
-export default function typecheck(functions, globalVars) {
+function typecheck(functions, globalVars) {
 
     const declarations = {};
 

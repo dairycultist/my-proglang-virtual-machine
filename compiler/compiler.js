@@ -65,4 +65,5 @@ for (const code of codes) {
 }
 
 console.log("Dim: " + width + ", " + height + "\n");
-console.log(transpile(...link(trees)));
+print(trees);
+// console.log(transpile(...link(trees)));
