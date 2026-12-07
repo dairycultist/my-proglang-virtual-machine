@@ -211,6 +211,7 @@ const parseExpression = (tokens) => {
         
         // the meat and potatoes
         // TODO add function calls (note to self: the parsing of function arguments is gonna involve a loop checking whether we've reached a COMMA or a PAREN_CLOSE)
+        // TODO function (both calls AND declarations, above) should have their keyword ("value") modified to include info on its parameter types (since overloading)
         if (match(tokens, "PAREN_OPEN")) {
 
             // wrap in unary { type: "PAREN", arguments: [ expr ] } to prevent the next operator from trying to take precedence over our contents

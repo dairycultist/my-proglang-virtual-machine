@@ -4,7 +4,8 @@
  * 
  * Checks that every type/function/variable keyword used has been declared
  * and is locally accessible (remember that built-ins need to be considered
- * declared too).
+ * declared too). Functions require checking both the return type as well
+ * as the parameters.
  * 
  * Ensures each keyword is unique between files by prefixing them (and all
  * instances where they occur) with that file's ID.
