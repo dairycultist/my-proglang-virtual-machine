@@ -36,9 +36,9 @@ function getGlobalDecsOfTree(tree, funcDecs, varDecs) {
 
     for (const global of tree) {
 
-        if (global.type == "FUNCTION") {
+        if (global.type == "Function") {
             funcDecs.push(...global.declarations);
-        } else if (global.type == "DECLARE") {
+        } else if (global.type == "Declare") {
             varDecs.push(...global.declarations);
         } else {
             fail("Illegal structure found in global scope during linking.");
@@ -46,66 +46,92 @@ function getGlobalDecsOfTree(tree, funcDecs, varDecs) {
     }
 }
 
-function typeOf(expression, declarations) {
+function validateExprType(expression, typeDecs, functionDecs, variableDecs) {
+
+    let type = null;
 
     // only immediates have a "value", and their type is stored in the expression itself
-    // TODO need to check if that type has actually been declared
-    if (Object.hasOwn(expression, "value"))
-        return expression.type;
+    if (Object.hasOwn(expression, "value")) {
+
+        type = expression.type;
 
     // "?" represents a variable lookup
-    if (expression.type.startsWith("?"))
-        return declarations[expression.type.substring(1)].type;
+    } else if (expression.type.startsWith("?")) {
 
-    // everything else should start with "!" which represents a function lookup
+        type = variableDecs[expression.type.substring(1)];
 
-    // evaluating operators (unary and binary)
-    if (!Object.hasOwn(operators, expression.type))
-        fail("Operation" + expression.type + "does not exist to be typechecked! Something is wrong with the compiler!");
+    // "!" represents a function lookup (which includes built-in functions, unary and binary operators, and user-defined functions)
+    } else if (expression.type.startsWith("!")) {
 
-    let overloads = operators[expression.type];
+        // modify expression.type to include its argument types
+        // we also make a version with :? if all the arguments
+        // are the same in case that matches
+        let alternatePrototype = expression.type;
+        let consistentArgType = "";
 
-    // switch () {
-        
-        
-    //     if (typeOf(expression.arguments[0], declarations) != typeOf(expression.arguments[1], declarations))
-    //             fail("Operation " + expression.type + " has a wrongly typed argument!");
-    //         return typeOf(expression.arguments[0], declarations);
+        for (const argument of expression.arguments) {
 
-    //     default:
-            
-    // }
+            const argType = validateExprType(argument, typeDecs, functionDecs, variableDecs);
+
+            if (consistentArgType == "") {
+                consistentArgType = argType;
+            } else if (consistentArgType != argType) {
+                consistentArgType = null;
+            }
+
+            expression.type    += ":" + argType;
+            alternatePrototype += ":?";
+        }
+
+        // look up to see if any functions exist with this name + argument types
+        for (const prototype of functionDecs) {
+
+            if (prototype.startsWith(expression.type) || (consistentArgType && prototype.startsWith(alternatePrototype))) {
+
+                expression.type = prototype;
+                type = prototype.split("=")[1];
+                break;
+            }
+        }
+    }
+
+    if (!typeDecs.includes(type))
+        fail("Unrecognized type during linking typechecking.");
+
+    return type;
 }
 
 export default function link(trees) {
 
     if (!Object.hasOwn(trees, "Shared"))
         fail("No code file has been labeled with ID \"Shared\".");
-
+    
     const typeDecs = [ "int", "float", "bool", "sprite", "model", "font", "sound", "string", "void" ];
     const functionDecs = [
         // "functionName=argumentType1:argumentType2=returnType"
         // the "!" prefix just shows it's an operator and prevents collision with functions
-        "!OR=bool:bool=bool",
-        "!AND=bool:bool=bool",
-        "!EQUALS=?:?=bool",
-        "!NOT_EQUALS=?:?=bool",
-        "!LESS_THAN=int:int=int", "!LESS_THAN=float:float=float",
-        "!GREATER_THAN=int:int=int", "!GREATER_THAN=float:float=float",
-        "!LESS_EQ_THAN=int:int=int", "!LESS_EQ_THAN=float:float=float",
-        "!GREATER_EQ_THAN=int:int=int", "!GREATER_EQ_THAN=float:float=float",
-        "!PLUS=int:int=int", "!PLUS=float:float=float", "!PLUS=string:string=string",
-        "!MINUS=int:int=int", "!MINUS=float:float=float",
-        "!MULTIPLY=int:int=int", "!MULTIPLY=float:float=float",
-        "!DIVIDE=int:int=int", "!DIVIDE=float:float=float",
-        "!NEGATIVE=int=int", "!NEGATIVE=float=float",
-        "!NOT=bool=bool",
-        "!ASSIGN=?:?=bool",
+        "!OR:bool:bool=bool",
+        "!AND:bool:bool=bool",
+        "!EQUALS:?:?=bool",
+        "!NOT_EQUALS:?:?=bool",
+        "!LESS_THAN:int:int=int", "!LESS_THAN:float:float=float",
+        "!GREATER_THAN:int:int=int", "!GREATER_THAN:float:float=float",
+        "!LESS_EQ_THAN:int:int=int", "!LESS_EQ_THAN:float:float=float",
+        "!GREATER_EQ_THAN:int:int=int", "!GREATER_EQ_THAN:float:float=float",
+        "!PLUS:int:int=int", "!PLUS:float:float=float", "!PLUS:string:string=string",
+        "!MINUS:int:int=int", "!MINUS:float:float=float",
+        "!MULTIPLY:int:int=int", "!MULTIPLY:float:float=float",
+        "!DIVIDE:int:int=int", "!DIVIDE:float:float=float",
+        "!NEGATIVE:int=int", "!NEGATIVE:float=float",
+        "!NOT:bool=bool",
+        "!ASSIGN:?:?=void",
         // TODO paren
     ];
-    const variableDecs = [];
+    const variableDecs = {};
 
     // TODO validate and rekeyword
+    variableDecs[trees["Shared"][1].blocks[0][0].declarations[0].name] = trees["Shared"][1].blocks[0][0].declarations[0].type;
+    console.log(validateExprType(trees["Shared"][1].blocks[0][1].expressions[0], typeDecs, functionDecs, variableDecs));
 
     // now that we've validated that linking is obeyed, we can consolidate all globals
     // into a big array (one for functions and one for global variables) while resting
@@ -128,56 +154,56 @@ export default function link(trees) {
 
 
 
-function exploreBranch(declarations, statements) {
+// function exploreBranch(declarations, statements) {
     
-    declarations = { ...declarations }; // shallow copy cuz we don't wanna mess with our following recursions
+//     declarations = { ...declarations }; // shallow copy cuz we don't wanna mess with our following recursions
 
-    for (const statement of statements) {
+//     for (const statement of statements) {
 
-        // evaluate all expressions
-        for (const expression of statement.expressions)
-            typeOf(expression, declarations);
+//         // evaluate all expressions
+//         for (const expression of statement.expressions)
+//             validateExprType(expression, declarations);
 
-        // store all declarations
-        for (const d of statement.declarations) {
+//         // store all declarations
+//         for (const d of statement.declarations) {
 
-            if (Object.hasOwn(declarations, d.name)) // TODO the linker should check for collisions instead, but it's here for now
-                fail("Duplicate declaration.");
+//             if (Object.hasOwn(declarations, d.name)) // TODO the linker should check for collisions instead, but it's here for now
+//                 fail("Duplicate declaration.");
 
-            declarations[d.name] = d;
-        }
+//             declarations[d.name] = d;
+//         }
 
-        // explore all blocks
-        for (const block of statement.blocks)
-            exploreBranch(declarations, block);
-    }
-}
+//         // explore all blocks
+//         for (const block of statement.blocks)
+//             exploreBranch(declarations, block);
+//     }
+// }
 
-// doesn't actually modify the tree, just fails if strong typing isn't obeyed (assignment, expression evaluation,
-// function parameters, etc)
-function typecheck(functions, globalVars) {
+// // doesn't actually modify the tree, just fails if strong typing isn't obeyed (assignment, expression evaluation,
+// // function parameters, etc)
+// function typecheck(functions, globalVars) {
 
-    const declarations = {};
+//     const declarations = {};
 
-    // populate all global declarations. the linker already made sure statements aren't accessing
-    // declarations they aren't supposed to, aren't globally colliding with each other, and that
-    // keywords in use have been declared, so we can focus on JUST typechecking
-    for (const f of functions)
-        declarations[f.name] = f;
+//     // populate all global declarations. the linker already made sure statements aren't accessing
+//     // declarations they aren't supposed to, aren't globally colliding with each other, and that
+//     // keywords in use have been declared, so we can focus on JUST typechecking
+//     for (const f of functions)
+//         declarations[f.name] = f;
 
-    for (const v of globalVars)
-        declarations[v.name] = v;
+//     for (const v of globalVars)
+//         declarations[v.name] = v;
 
-    // explore each function
-    for (const f of functions) {
+//     // explore each function
+//     for (const f of functions) {
 
-        const localDeclarations = { ...declarations };
+//         const localDeclarations = { ...declarations };
 
-        for (const parameter of f.parameters)
-            localDeclarations[parameter.name] = parameter;
+//         for (const parameter of f.parameters)
+//             localDeclarations[parameter.name] = parameter;
 
-        exploreBranch(localDeclarations, f.body);
-    }
+//         exploreBranch(localDeclarations, f.body);
+//     }
 
-    return [ functions, globalVars ];
-}
+//     return [ functions, globalVars ];
+// }

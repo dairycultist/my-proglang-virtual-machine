@@ -253,13 +253,13 @@ const parseExpression = (tokens) => {
 
             // 1 + 2 * 3  ->  1  ->  ["+", 1, 2]  ->  ["+", 1, ["*", 2, 3]]
             // 1 * 2 + 3  ->  1  ->  ["*", 1, 2]  ->  ["+", ["*", 1, 2], 3]
-            if (allOperators.includes(expression.type.substring(1))) {
+            if (expression.type.startsWith("!") && allOperators.includes(expression.type.substring(1))) {
                 
                 // get the last operator expression's second operand, then *its* second
                 // operand, etc until the second operand isn't an operator expression
                 let opExpressions = [ expression ];
 
-                while (Object.hasOwn(opExpressions.at(-1), "arguments") && opExpressions.at(-1).arguments[1] && allOperators.includes(opExpressions.at(-1).arguments[1].type.substring(1)))
+                while (Object.hasOwn(opExpressions.at(-1), "arguments") && opExpressions.at(-1).arguments[1] && opExpressions.at(-1).arguments[1].type.startsWith("!") && allOperators.includes(opExpressions.at(-1).arguments[1].type.substring(1)))
                     opExpressions.push(opExpressions.at(-1).arguments[1]);
 
                 // pop off operator expressions until we reach one our (right) operator
