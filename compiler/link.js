@@ -32,20 +32,6 @@
 
 import { fail, print } from "./util.js";
 
-function getGlobalDecsOfTree(tree, funcDecs, varDecs) {
-
-    for (const global of tree) {
-
-        if (global.type == "Function") {
-            funcDecs.push(...global.declarations);
-        } else if (global.type == "Declare") {
-            varDecs.push(...global.declarations);
-        } else {
-            fail("Illegal structure found in global scope during linking.");
-        }
-    }
-}
-
 function validateExprType(expression, typeDecs, functionDecs, variableDecs) {
 
     let type = null;
@@ -90,6 +76,8 @@ function validateExprType(expression, typeDecs, functionDecs, variableDecs) {
 
                 expression.type = prototype;
                 type = prototype.split("=")[1];
+                if (type == "?")
+                    type = consistentArgType;
                 break;
             }
         }
@@ -125,7 +113,7 @@ export default function link(trees) {
         "!NEGATIVE:int=int", "!NEGATIVE:float=float",
         "!NOT:bool=bool",
         "!ASSIGN:?:?=void",
-        // TODO paren
+        "!PAREN:?=?"
     ];
     const variableDecs = {};
 
@@ -134,16 +122,27 @@ export default function link(trees) {
     console.log(validateExprType(trees["Shared"][1].blocks[0][1].expressions[0], typeDecs, functionDecs, variableDecs));
 
     // now that we've validated that linking is obeyed, we can consolidate all globals
-    // into a big array (one for functions and one for global variables) while resting
-    // assured that symbols are unique across the codebase and code isn't accessing
-    // symbols it shouldn't have access to
-    const funcDecs = [];
-    const varDecs = [];
+    // into a big array (one for functions, another for global variables, and TODO
+    // another for types) while resting assured that symbols are unique across the
+    // codebase and code isn't accessing symbols it shouldn't have access to
+    const functions = [];
+    const variables = [];
 
-    for (const id of Object.keys(trees))
-        getGlobalDecsOfTree(trees[id], funcDecs, varDecs);
+    for (const id of Object.keys(trees)) {
 
-    return [ funcDecs, varDecs ];
+        for (const global of trees[id]) {
+
+            if (global.type == "Function") {
+                functions.push(...global.declarations);
+            } else if (global.type == "Declare") {
+                variables.push(...global.declarations);
+            } else {
+                fail("Illegal structure found in global scope during linking.");
+            }
+        }
+    }
+
+    return [ functions, variables ];
 }
 
 

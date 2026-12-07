@@ -15,7 +15,7 @@ int five;
 
 fn void _start(float hi) {
 
-    int z = -4;
+    int z = (-4);
 
     if (z == 2) {
         
