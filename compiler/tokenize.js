@@ -51,10 +51,7 @@ const reservedKeywordTypes = [
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
-function fail(token) {
-    console.log("Unrecognized token: " + token);
-    process.exit(1);
-}
+import { fail, print } from "./util.js";
 
 export default function tokenize(string) {
 

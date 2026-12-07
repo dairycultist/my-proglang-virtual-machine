@@ -1,7 +1,4 @@
-function fail(msg) {
-    console.log(msg);
-    process.exit(1);
-}
+import { fail, print } from "./util.js";
 
 function exploreBranch(declarations, statements) {
     
@@ -9,7 +6,18 @@ function exploreBranch(declarations, statements) {
 
     for (const statement of statements) {
 
-        console.log(statement);
+        // evaluate all expressions
+        for (const expression of statement.expressions) {
+        }
+
+        // store all declarations
+        for (const d of statement.declarations)
+            declarations[d.name] = d;
+
+        // explore all blocks
+        for (const block of statement.blocks) {
+            exploreBranch(declarations, block);
+        }
     }
 }
 

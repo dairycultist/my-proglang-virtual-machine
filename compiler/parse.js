@@ -52,7 +52,7 @@ const statementTypes = [
                 consume(tokens, "BLOCK_END");
 
             } else {
-                fail();
+                fail("Invalid structure found during parsing.");
             }
         }
     ],
@@ -72,8 +72,8 @@ const statementTypes = [
             while (match(tokens, "ELIF")) {
 
                 consume(tokens, "ELIF", "PAREN_OPEN");
-                substatement.blocks.push({ type: "IF", declarations: [], expressions: [ parseExpression(tokens) ], blocks: [] });
-                substatement = substatement.blocks[1];
+                substatement.blocks.push([ { type: "IF", declarations: [], expressions: [ parseExpression(tokens) ], blocks: [] } ]);
+                substatement = substatement.blocks[1][0];
                 consume(tokens, "PAREN_CLOSE", "BLOCK_START");
                 substatement.blocks.push(parseStatements(tokens));
                 consume(tokens, "BLOCK_END");
@@ -102,7 +102,7 @@ const statementTypes = [
                 // a bit of a hack to let the assignment handler consume our assignment for us;
                 // if this isn't a declaration by itself, we leave the keyword in the tokens array
             } else {
-                fail();
+                fail("Invalid structure found during parsing.");
             }
         }
     ],
@@ -120,17 +120,14 @@ const statementTypes = [
     ],
     [ // if all else fails, fail!
         [], (statement, tokens) => {
-            fail();
+            fail("Invalid structure found during parsing.");
         }
     ],
 ];
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
-function fail() {
-    console.log("Invalid structure found during parsing.");
-    process.exit(1);
-}
+import { fail, print } from "./util.js";
 
 const allOperators = (() => {
     const construct = [];
@@ -172,7 +169,7 @@ const consume = (tokens, ...pattern) => {
         if (tokens[0] && tokens[0][0] == pattern[i]) {
             tokens.shift();
         } else {
-            fail();
+            fail("Invalid structure found during parsing.");
         }
     }
 };
@@ -225,7 +222,7 @@ const parseExpression = (tokens) => {
             tokens.shift();
 
         } else {
-            fail();
+            fail("Invalid structure found during parsing.");
         }
 
         // wrap in previously detected unary operator
@@ -275,7 +272,7 @@ const parseExpression = (tokens) => {
             }
 
         } else {
-            fail();
+            fail("Invalid structure found during parsing.");
         }
     }
 

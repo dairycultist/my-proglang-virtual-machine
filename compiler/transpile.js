@@ -1,7 +1,4 @@
-function fail(msg) {
-    console.log(msg);
-    process.exit(1);
-}
+import { fail, print } from "./util.js";
 
 export default function transpile(functions, globalVars) {
 

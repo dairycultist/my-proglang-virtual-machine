@@ -20,10 +20,7 @@
  * [1] An array of global variables between all the trees.
  */
 
-function fail(msg) {
-    console.log(msg);
-    process.exit(1);
-}
+import { fail, print } from "./util.js";
 
 export default function link(trees) {
 
@@ -44,10 +41,10 @@ export default function link(trees) {
 
         for (const global of trees[id]) {
 
-            if (global[0] == "FUNCTION") {
-                functions.push(global[1]);
-            } else if (global[0] == "DECLARE") {
-                globalVars.push(global[1]);
+            if (global.type == "FUNCTION") {
+                functions.push(...global.declarations);
+            } else if (global.type == "DECLARE") {
+                globalVars.push(...global.declarations);
             } else {
                 fail("Illegal structure found in global scope during linking.");
             }
