@@ -12,11 +12,11 @@ Within its respective folder, a file can be nested in folders arbitrarily. This 
 
 ### The programming language
 
-All scene files must define, at minimum, an `_init()` function (for initializing global variables) and a `_process(float delta)` function (for handling logic and rendering). The shared file only needs to define a `_start()` function (the entrypoint of your program; it is only called once at program start), within which it must call `_change_scene(string scene_id)` before returning (or else the program will exit immediately).
+All scene files must define, at minimum, a `void _init()` function (for initializing global variables) and a `void _process(float delta)` function (for handling logic and rendering). The shared file only needs to define a `void _start()` function (the entrypoint of your program; it is only called once at program start), within which it must call `_change_scene(string scene_id)` before returning (or else the program will exit immediately).
 
 Scenes can only transmit information to one another through the shared global scope; when the scene changes, all variables local to that scene are discarded. The global variables within a scene file are only accessible within that scene file and are deinitialized when that scene is unloaded.
 
-The code within the shared code file is special; global variables and helper functions (i.e. not `_start`) within it are accessible anywhere in your program (i.e. in all scene files) and persist between scene changes. Scenes cannot define global variables or helper functions whose names collide with those defined in the shared code file. The shared code file also specifies the dimensions of your program's screen in pixels in the manner specified below (making apps that can dynamically change aspect ratios is a nightmare; the window contents just scale up/down and letterbox to keep their aspect ratio).
+The code within the shared code file is special; global variables and helper functions (i.e. not `void _start()`) within it are accessible anywhere in your program (i.e. in all scene files) and persist between scene changes. Scenes cannot define global variables or helper functions whose names collide with those defined in the shared code file. The shared code file also specifies the dimensions of your program's screen in pixels in the manner specified below (making apps that can dynamically change aspect ratios is a nightmare; the window contents just scale up/down and letterbox to keep their aspect ratio).
 
 Each code file must begin with `@` followed by an ID (e.g. `@MyScene`). If the ID is `Shared` then the file does not contain code for a scene but for purposes specified above, and the ID must be followed by arguments representing the screen's width and height. (e.g. `@Shared(300, 200)`). Otherwise, this ID is used to reference the scene (that this file is contributing code to) for scene changes. Two scene code files can share the same ID, in which case the code within them is treated as if it were part of one big file (useful for code separation/organization). Only one file, however, can have the ID `Shared` (for now; I might change this).
 
@@ -25,6 +25,10 @@ Helper functions accessible by all scenes (useful for, say, having a consistent 
 Simplicity, simplicity...
 
 Strong-typed, imperative, arrays resize dynamically, structs
+
+there's no casting or coercion, it's just built-in functions like `int _floor(float f)`
+
+function overloading exists
 
 The primitive types are `int`, `float`, `bool`, `sprite`, `model`, `font`, `sound`, and `string`. Values that aren't of type `bool` cannot be truthy/falsey.
 
