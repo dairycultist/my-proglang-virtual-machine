@@ -13,7 +13,7 @@ import { fail, print } from "./util.js";
 const operators = {
     // "?" just checks if the two arguments are of the same type, then returns bool
     // "n,type" check if n arguments are of the the named type, then return that type
-    "PLUS": [ "int", "float", "string" ],
+    "PLUS": [ "2,int", "2,float", "2,string" ],
     "EQUALS": [ "?" ]
 };
 

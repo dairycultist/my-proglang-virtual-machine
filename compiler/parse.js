@@ -2,7 +2,7 @@
  * tokens: The array of tokens returned by tokenize(...).
  *
  * Returns an array containing:
- * [0] An array representing the code's AST.
+ * [0] An array representing the code's AST (symbols are unchanged; that's the linker's job!).
  * [1] The code's ID (either its scene ID or "Shared" for the config file).
  * [2] The screen width (only if ID = "Shared").
  * [3] The screen height (only if ID = "Shared").
@@ -211,7 +211,6 @@ const parseExpression = (tokens) => {
         
         // the meat and potatoes
         // TODO add function calls (note to self: the parsing of function arguments is gonna involve a loop checking whether we've reached a COMMA or a PAREN_CLOSE)
-        // TODO function (both calls AND declarations, above) should have their keyword ("value") modified to include info on its parameter types (since overloading)
         if (match(tokens, "PAREN_OPEN")) {
 
             // wrap in unary { type: "PAREN", arguments: [ expr ] } to prevent the next operator from trying to take precedence over our contents

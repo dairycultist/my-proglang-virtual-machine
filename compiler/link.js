@@ -21,6 +21,9 @@
  * [1] An array of global variables between all the trees.
  */
 
+// TODO function (both calls AND declarations) should have their "value" modified to include info on its parameter types (since overloading)
+// TODO this means that function linking involves performing typechecking...
+
 import { fail, print } from "./util.js";
 
 export default function link(trees) {
