@@ -31,13 +31,13 @@ const statementTypes = [
                 
                 const parameters = [];
 
-                statement.declarations.push({ "type": tokens[0][1], "name": tokens[1][1], "parameters": parameters, "body": null });
+                statement.declarations.push({ "type": tokens[0][1], "value": tokens[1][1], "parameters": parameters, "body": null });
                 
                 consume(tokens, tokens[0][0], "KEYWORD", "PAREN_OPEN");
 
                 while (match(tokens, "PRIMITIVE", "KEYWORD") || match(tokens, "KEYWORD", "KEYWORD")) {
 
-                    parameters.push({ "type": tokens[0][1], "name": tokens[1][1] });
+                    parameters.push({ "type": tokens[0][1], "value": tokens[1][1] });
                     consume(tokens, tokens[0][0], "KEYWORD");
                     if (match(tokens, "COMMA"))
                         consume(tokens, "COMMA");
@@ -92,7 +92,7 @@ const statementTypes = [
         [ "PRIMITIVE|KEYWORD", "KEYWORD" ], (statement, tokens) => {
 
             statement.type = "DECLARE";
-            statement.declarations.push({ type: tokens[0][1], name: tokens[1][1] });
+            statement.declarations.push({ type: tokens[0][1], value: tokens[1][1] });
 
             consume(tokens, tokens[0][0]);
 
@@ -205,7 +205,7 @@ const parseExpression = (tokens) => {
 
         // detect unary operator
         if (match(tokens, "MINUS|NOT")) {
-            unaryType = tokens[0][0];
+            unaryType = tokens[0][0] == "MINUS" ? "NEGATIVE" : "NOT";
             tokens.shift();
         }
         

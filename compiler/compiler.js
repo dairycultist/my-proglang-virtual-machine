@@ -16,10 +16,10 @@ int five;
 
 fn void _start(float hi) {
 
-    if (!(1 == x + y * z)) {
-        robot x = 10;
+    int z = -4;
 
-        x = "the monkey said \\"I want a banana\\"" + "hi";
+    if (z == 2) {
+        
     } elif (true) {
         
     } else {
@@ -39,6 +39,7 @@ int one;
 
 int two;
 `];
+// string x = "the monkey said \\"I want a banana\\"" + "hi";
 
 const trees = {};
 let width = 0;
