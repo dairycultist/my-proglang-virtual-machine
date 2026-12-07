@@ -1,7 +1,6 @@
 const tokenize = require("./tokenize.js").default;
 const parse = require("./parse.js").default;
 const link = require("./link.js").default;
-const typecheck = require("./typecheck.js").default;
 const transpile = require("./transpile.js").default;
 
 const { fail, print } = require("./util.js");
@@ -66,4 +65,4 @@ for (const code of codes) {
 }
 
 console.log("Dim: " + width + ", " + height + "\n");
-console.log(transpile(...typecheck(...link(trees))));
+console.log(transpile(...link(trees)));
