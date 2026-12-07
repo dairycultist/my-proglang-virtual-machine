@@ -117,7 +117,7 @@ const statementTypes = [
 
             statement.type = "Assign";
 
-            const variable = { "type": "?" + tokens[0][1] };
+            const variable = { "name": tokens[0][1] };
             tokens.shift();
             tokens.shift();
             // we're making the assignment statement store an assignment expression so
@@ -227,7 +227,7 @@ const parseExpression = (tokens) => {
         } else if (match(tokens, "INT") || match(tokens, "FLOAT") || match(tokens, "BOOL") || match(tokens, "STRING") || match(tokens, "KEYWORD")) {
 
             if (tokens[0][0] == "KEYWORD")
-                expression = { type: "?" + tokens[0][1] };
+                expression = { name: tokens[0][1] };
             else
                 expression = { type: tokens[0][0].toLowerCase(), value: tokens[0][1] };
             tokens.shift();

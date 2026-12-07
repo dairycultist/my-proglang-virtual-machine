@@ -38,15 +38,15 @@ function validateExprType(expression, typeDecs, functionDecs, variableDecs) {
 
     let type = null;
 
-    // only immediates have a "value", and their type is stored in the expression itself
-    if (Object.hasOwn(expression, "value")) {
+    // "type" means a literal which directly stores its type
+    if (Object.hasOwn(expression, "type")) {
 
         type = expression.type;
 
-    // "?" represents a variable lookup (for now)
-    } else if (Object.hasOwn(expression, "type") && expression.type.startsWith("?")) {
+    // "name" means variable lookup
+    } else if (Object.hasOwn(expression, "name")) {
 
-        type = variableDecs[expression.type.substring(1)];
+        type = variableDecs[expression.name];
 
     // "prototype" means function lookup (which includes built-in functions, unary and binary operators, and user-defined functions)
     } else if (Object.hasOwn(expression, "prototype")) {
