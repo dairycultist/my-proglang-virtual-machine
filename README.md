@@ -6,7 +6,7 @@ The compiler will take in code (written in my own programming language) and reso
 
 A project must contain:
 - A `./src/` folder containing exactly one "shared" code file and one or more "scene" code files.
-- A `./res/` folder containing all the resource files that scenes may reference; `.obj`, `.png`, `.ttf`, and `.ogg` files.
+- A `./res/` folder containing all the resource files that scenes may reference; planned are `.obj`, `.png`, `.ttf`, `.ogg`, `.txt`, and `.json` files.
 
 Within its respective folder, a file can be nested in folders arbitrarily. This has zero influence on how `src` files are loaded, but will change how `res` files are referenced in code (as it is by their path).
 
