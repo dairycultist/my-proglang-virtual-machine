@@ -16,6 +16,11 @@ Within its respective folder, a file can be nested in folders arbitrarily. This 
 // global variables are shared by all scenes and persist between scene changes
 int health;
 
+// helper functions accessible by all scenes
+fn void draw_player(int x, int y) {
+  ...
+}
+
 scene Level {
 
   // only functions defined in this scene can access these variables
@@ -35,6 +40,7 @@ scene Level {
       // scenes can only transmit information to one another through the shared global scope + the load function's arguments
       GameOver();
     }
+    draw_player(x, y);
     ...
   }
 }
@@ -47,11 +53,7 @@ scene GameOver {
 }
 ```
 
-defining how program initializes how (loading stuff, setting screen resolution, etc)...
-
-(making apps that can dynamically change aspect ratios is a nightmare; the window contents just scale up/down and letterbox to keep their aspect ratio)
-
-Helper functions accessible by all scenes (useful for, say, having a consistent pause-menu implementation across scenes).
+defining how program initializes how (loading stuff, setting screen resolution, etc)... (making apps that can dynamically change aspect ratios is a nightmare; the window contents just scale up/down and letterbox to keep their aspect ratio)
 
 Simplicity, simplicity...
 
