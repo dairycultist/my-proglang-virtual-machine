@@ -6,14 +6,6 @@ The compiler will take in code (written in my own programming language) and reso
 
 Making apps that can dynamically change aspect ratios is a nightmare, so your program just defines a fixed screen size (in pixels) which is scaled up/down and letterboxed to keep their aspect ratio within the window.
 
-### Project structure
-
-A project must contain:
-- A `./src/` folder containing one or more code files.
-- A `./res/` folder containing all the resource files that scenes may reference; planned are `.obj`, `.png`, `.ttf`, `.ogg`, `.txt`, and `.json` files.
-
-Within its respective folder, a file can be nested in folders arbitrarily. This has zero influence on how `src` files are loaded, but will change how `res` files are referenced in code (as it is by their path).
-
 ### The programming language
 
 ```
@@ -88,3 +80,5 @@ Maaaaybe also `draw_model_icon` which renders the model as if it were a sprite, 
 
 - Arrays (probably dynamically resizing)
 - ADTs (probably structs)
+
+planned loadable resources are `.obj`, `.png`, `.ttf`, `.ogg`, `.txt`, and `.json` files.
