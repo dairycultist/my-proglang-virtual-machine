@@ -13,37 +13,41 @@ Within its respective folder, a file can be nested in folders arbitrarily. This 
 ### The programming language
 
 ```
-@MyLevel
+// global variables are shared by all scenes and persist between scene changes
+int health;
 
-int x;
-int y;
+scene Level {
 
-// functions that share the name of the scene are used for scene loading (kinda like Java constructors)
-// the scene loading function initializes scene variables
-fn MyLevel(int spawn_x, int spawn_y) {
-  x = spawn_x;
-  y = spawn_y;
+  // only functions defined in this scene can access these variables
+  // scenes cannot define variables or functions whose names collide with those in the global scope
+  // when a different scene is loaded, these variables will be deinitialized
+  int x;
+  int y;
+
+  // scene loading functions initialize scene variables. they don't return anything, and they can have any parameters
+  Level1(int spawn_x, int spawn_y) {
+    x = spawn_x;
+    y = spawn_y;
+  }
+
+  fn void process(float delta) {
+    if (health < 0) {
+      // scenes can only transmit information to one another through the shared global scope + the load function's arguments
+      GameOver();
+    }
+    ...
+  }
 }
 
-// the built-in process function handles logic and rendering
-void _process(float delta) {
-  if (x > 100) {
-    MySecondLevel(30, 50, "cat"); // parameters between scene loading functions don't necessarily have to be the same
+scene GameOver {
+
+  GameOver() {
+    ...
   }
 }
 ```
 
-Code written in a file headed with `@SceneNameHere` is local to the scene named `SceneNameHere`. This means that its code can only call functions that are also local to that scene (but not necessarily within the same file) and access global variables local to that scene. Two scene code files can share the same ID, in which case the code within them is treated as if it were part of one big file (useful for code separation/organization). Only one file, however, can have the ID `Shared` (for now; I might change this).
-
-Loading a new scene deloads the old scene, deinitializing all variables local to that scene.
-
-Scenes can only transmit information to one another through the shared global scope + the load function's arguments.
-
-shared code how... used for shared global variables (that persist between scene changes) and helper functions
-
 defining how program initializes how (loading stuff, setting screen resolution, etc)...
-
-Scenes cannot define global variables or helper functions whose names collide with those defined in the shared code file...
 
 (making apps that can dynamically change aspect ratios is a nightmare; the window contents just scale up/down and letterbox to keep their aspect ratio)
 
