@@ -1,7 +1,7 @@
-const tokenize = require("./tokenize.js").default;
-const parse = require("./parse.js").default;
-const link = require("./link.js").default;
-const transpile = require("./transpile.js").default;
+const tokenize = require("./tokenize.js");
+const parse = require("./parse_stmt.js");
+const link = require("./link.js");
+const transpile = require("./transpile.js");
 
 const { fail, print } = require("./util.js");
 

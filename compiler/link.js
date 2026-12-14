@@ -30,7 +30,7 @@
 // I need to perform typechecking during linking, because a function call's function name isn't enough information to perform linking to a declaration when function overloading exists!
 // and if I'm doing that I'd also benefit from typechecking and relabeling built-in operators since + between ints is way different than between floats, and the transpiler should know that.
 
-import { fail, print } from "./util.js";
+const { fail, print } = require("./util.js");
 
 function validateExprType(expression, typeDecs, functionDecs, variableDecs) {
 
@@ -90,7 +90,8 @@ function validateExprType(expression, typeDecs, functionDecs, variableDecs) {
     return type;
 }
 
-export default function link(trees) {
+module.exports = link;
+function link(trees) {
 
     if (!Object.hasOwn(trees, "Shared"))
         fail("No code file has been labeled with ID \"Shared\".");

@@ -51,9 +51,10 @@ const reservedKeywordTypes = [
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 
-import { fail, print } from "./util.js";
+const { fail, print } = require("./util.js");
 
-export default function tokenize(string) {
+module.exports = tokenize;
+function tokenize(string) {
 
     const tokens = [];
 

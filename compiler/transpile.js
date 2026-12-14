@@ -1,6 +1,7 @@
-import { fail, print } from "./util.js";
+const { fail, print } = require("./util.js");
 
-export default function transpile(functions, globalVars) {
+module.exports = { transpile };
+function transpile(functions, globalVars) {
 
     let lines = [ "#include <stdio.h>", "" ];
 
